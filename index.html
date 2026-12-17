@@ -8,6 +8,32 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css?v=navigation-visibility-20261022-1">
   <link rel="stylesheet" href="/builder.css?v=balanced-cards-20261016-1">
+  <style>
+    html:has(#welcome-note[open]) { overflow: hidden; }
+    #welcome-note {
+      box-sizing: border-box;
+      width: min(32rem, 100% - 2rem);
+      max-height: calc(100dvh - 2rem);
+      padding: clamp(1.4rem, 5vw, 2.5rem);
+      background: white;
+      color: var(--ink, #1d1d1f);
+      border: 0;
+      border-radius: 18px;
+      box-shadow: 0 18px 72px #0002;
+      overscroll-behavior: contain;
+    }
+    #welcome-note::backdrop { background: rgb(18 20 24 / 42%); backdrop-filter: blur(5px); }
+    #welcome-note h2 {
+      margin: 0;
+      font-size: clamp(1.55rem, 5vw, 2rem);
+      line-height: 1.12;
+      letter-spacing: -.04em;
+      text-wrap: balance;
+    }
+    #welcome-note p { margin: 1rem 0 0; color: #454549; font-size: 1.0625rem; line-height: 1.55; }
+    #welcome-note form { margin: 1.65rem 0 0; }
+    #welcome-note button { border: 0; min-height: 46px; }
+  </style>
   <script src="/builder-model.js?v=navigation-visibility-20261022-1" defer></script>
   <script src="/page-layout.js?v=navigation-visibility-20261022-1" defer></script><script src="/app.js?v=navigation-visibility-20261022-1" defer></script>
 </head>
@@ -25,5 +51,29 @@
   <main id="app" tabindex="-1" aria-busy="true"></main>
   <noscript><p>This portfolio needs JavaScript to display its content.</p></noscript>
   <footer><div class="wrap footer-inner"><span></span><span></span></div></footer>
+  <dialog id="welcome-note" aria-labelledby="welcome-title" aria-describedby="welcome-text">
+    <h2 id="welcome-title">Yes, this website was created with AI.</h2>
+    <div id="welcome-text">
+      <p>However, every design choice you see came exclusively from my head. Every picture you see was taken by me or family. Every letter you see was typed by my hands.</p>
+      <p>I believe AI is a tool that, when used properly, can create beautiful things.</p>
+    </div>
+    <form method="dialog">
+      <button class="pill" autofocus>Enter portfolio <span aria-hidden="true">→</span></button>
+    </form>
+  </dialog>
+  <script>
+    (() => {
+      const note = document.getElementById('welcome-note');
+      if (window.self !== window.top || !note.showModal) return;
+      const key = 'portfolio.welcome.dismissed';
+      try {
+        if (localStorage.getItem(key)) return;
+      } catch { /* Storage may be blocked by the browser. */ }
+      note.addEventListener('close', () => {
+        try { localStorage.setItem(key, '1'); } catch { /* Allow dismissal without storage. */ }
+      }, { once: true });
+      note.showModal();
+    })();
+  </script>
 </body>
 </html>
