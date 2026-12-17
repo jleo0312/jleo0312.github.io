@@ -12,6 +12,7 @@
     html:has(#welcome-note[open]) { overflow: hidden; }
     #welcome-note {
       box-sizing: border-box;
+      container-type: inline-size;
       width: min(32rem, 100% - 2rem);
       max-height: calc(100dvh - 2rem);
       padding: clamp(1.4rem, 5vw, 2.5rem);
@@ -25,10 +26,13 @@
     #welcome-note::backdrop { background: rgb(18 20 24 / 42%); backdrop-filter: blur(5px); }
     #welcome-note h2 {
       margin: 0;
-      font-size: clamp(1.55rem, 5vw, 2rem);
+      font-size: clamp(1.5rem, 11.3cqi, 2.35rem);
       line-height: 1.12;
       letter-spacing: -.04em;
       text-wrap: balance;
+    }
+    @container (min-width: 24rem) {
+      #welcome-note h2 { font-size: 6.3cqi; }
     }
     #welcome-note p { margin: 1rem 0 0; color: #454549; font-size: 1.0625rem; line-height: 1.55; }
     #welcome-note form { margin: 1.65rem 0 0; }
@@ -72,7 +76,7 @@
     <h2 id="welcome-title">Yes, this website was created with AI.</h2>
     <div id="welcome-text">
       <p>However, every design choice you see came exclusively from my head. Every picture you see was taken by me or family. Every letter you see was typed by my hands.</p>
-      <p>I believe AI is a tool that, when used properly, can create beautiful things.</p>
+      <p>I believe AI is a tool that when properly used, can create amazing things.</p>
     </div>
     <form method="dialog">
       <button class="pill" autofocus>Enter portfolio <span aria-hidden="true">→</span></button>
