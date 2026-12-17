@@ -504,6 +504,96 @@ function photoFrame(src,alt,style={},options={}) {
   const thumbnail=media(src)?`<img src="${media(src)}" alt="${esc(alt||'')}" ${options.eager?'':'loading="lazy"'}>`:hasPreview?videoThumbnail(previewSrc,alt):'<span class="image-placeholder" role="img" aria-label="Space for a photo"></span>';
   return `<figure class="image-frame ${options.frameClass||''} ${custom?'image-custom':''} ${hasPreview?'media-preview-frame':''} image-align-${choice(style.align,['left','center','right'],'center')} ${above?'caption-above':''}" style="${imageCSS(style,options.fit)};${previewCSS(previewStyle,options.fit)}" data-image-style="${esc(options.path||'')}" data-motion="${motion}">${above?captionHTML:''}<div class="image-box ${options.boxClass||''}">${thumbnail}${hasPreview&&(editorPreview||motion!=='still')?mediaPreview(previewSrc,motion):''}</div>${above?'':captionHTML}</figure>`;
 }
+// Existing projects get natural plural forms. New titles work without a second edit.
+function defaultBuildPhrase(project) {
+  const phrases = {
+    'waste-oil-powered-furnace': 'waste oil furnaces',
+    'camera-mount': 'camera mounts',
+    'toyota-engine-swap': 'Toyota trucks',
+    'drone': 'mini drones',
+    'carbon-fiber-coaster': 'carbon fiber coasters',
+    'pencil-case': 'pencil cases'
+  };
+  if (Object.hasOwn(phrases, project.slug)) return phrases[project.slug];
+  return String(project.title || '').trim().replace(/\b[A-Z][a-z]+\b/g, word => word.toLowerCase());
+}
+
+function bindBuildWords(data) {
+  const line = app.querySelector('.hero-copy [data-object-path="website.home.subheadline"]');
+  if (!line || !/^I like to build things\.?$/i.test(line.textContent.trim()) || !line.animate) return;
+  const endings = new Map([['things', 'things']]);
+  for (const project of data.projects) {
+    if (!Model.isProjectPublic(project) || Model.projectPlacement(project) !== 'main' ||
+        project.showInGallery === false || project.showBuildPhrase === false ||
+        (Model.projectGallery(project) === 'professional' && !Model.professionalVisible(data))) continue;
+    const text = (String(project.buildPhrase || '').trim() || defaultBuildPhrase(project))
+      .replace(/^I like to build\s+/i, '').replace(/[.\s]+$/, '');
+    if (text && !endings.has(text.toLowerCase())) endings.set(text.toLowerCase(), text);
+  }
+  if (endings.size < 2) return;
+  const heading = line.closest('h1');
+  heading.setAttribute('aria-label', [settings.home.headline, line.textContent].filter(Boolean).join(' '));
+  const slot = document.createElement('span');
+  slot.className = 'build-words';
+  slot.setAttribute('aria-hidden', 'true');
+  const words = Array.from(endings.values(), (text, index) => {
+    const item = document.createElement('span');
+    item.textContent = text + '.';
+    item.setAttribute('aria-hidden', String(index !== 0));
+    slot.append(item);
+    return item;
+  });
+  line.replaceChildren('I like to build ', slot);
+
+  // All endings share the same grid cell, keeping the rest of the hero still.
+  let lastWidth = 0;
+  const fit = () => {
+    const width = slot.clientWidth;
+    if (!width || width === lastWidth) return;
+    lastWidth = width;
+    for (const word of words) word.style.cssText = 'font-size:1em;white-space:nowrap';
+    const sizes = words.map(word => Math.max(.72, Math.min(1, width / word.scrollWidth)));
+    words.forEach((word, i) => { word.style.cssText = 'font-size:' + sizes[i] + 'em'; });
+  };
+  fit();
+  const resize = new ResizeObserver(fit);
+  resize.observe(slot);
+  const note = document.getElementById('welcome-note');
+  const events = new AbortController();
+  let index = 0, timer, visible = false, animations = [];
+  function schedule() {
+    clearTimeout(timer);
+    if (visible && !note?.open && !document.hidden && !reducedMotion.matches) {
+      timer = setTimeout(advance, 2600);
+    }
+  }
+  function advance() {
+    const previous = words[index];
+    index = (index + 1) % words.length;
+    const next = words[index];
+    previous.setAttribute('aria-hidden', 'true');
+    next.setAttribute('aria-hidden', 'false');
+    const distance = slot.offsetHeight;
+    const slide = (word, from, to) => word.animate([
+      { visibility: 'visible', transform: 'translateY(' + from + 'px)' },
+      { visibility: 'visible', transform: 'translateY(' + to + 'px)' }
+    ], { duration: 540, easing: 'cubic-bezier(.65,0,.25,1)' });
+    animations = [slide(previous, 0, -distance), slide(next, distance, 0)];
+    schedule();
+  }
+  const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); });
+  observer.observe(slot);
+  note?.addEventListener('close', schedule, { signal: events.signal });
+  document.addEventListener('visibilitychange', schedule, { signal: events.signal });
+  reducedMotion.addEventListener('change', schedule, { signal: events.signal });
+  activeCleanups.push(() => {
+    clearTimeout(timer);
+    animations.forEach(animation => animation.cancel());
+    events.abort();
+    observer.disconnect();
+    resize.disconnect();
+  });
+}
 function renderHero(data) {
   const headline=[settings.home.headline?paragraphs(settings.home.headline):'',settings.home.subheadline?`<span>${paragraphs(settings.home.subheadline)}</span>`:''].filter(Boolean).join('<br>');
   const showProfessional=Model.professionalVisible(data)&&settings.home.professionalButton;
@@ -806,6 +896,7 @@ function displayPortfolio(input,key) {
   app.removeAttribute('aria-busy');applyThumbnailControls(data);
   bindPhotoRotations();
   if(info&&window.PortfolioObjects){const objects=window.PortfolioObjects.mount({data,key,settings,model:Model,editing:editorPreview});activeCleanups.push(()=>objects.destroy());}
+  if (!editorPreview && key === 'home' && document.getElementById('welcome-note')) bindBuildWords(data);
   // Set the starting volume once so visitors can still adjust the native controls.
   app.querySelectorAll('video').forEach(video=>{video.volume=0.5;});
   bindPreviews();
