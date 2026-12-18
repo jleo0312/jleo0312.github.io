@@ -8,7 +8,7 @@ const get=(path,fallback='')=>{const value=path.split('.').reduce((o,k)=>o?.[k],
 function set(path,value){const parts=path.split('.');if(parts.some(p=>['__proto__','prototype','constructor'].includes(p)))throw new Error('Invalid field.');let at=data;parts.forEach((p,i)=>{if(i===parts.length-1)at[p]=value;else{if(!at[p]||typeof at[p]!=='object')at[p]=/^\d+$/.test(parts[i+1])?[]:{};at=at[p];if(['heroImage','portraitImage','imageStyle','thumbnailStyle','videoStyle','previewStyle'].includes(p))at.enabled=true;}});if(/^projects\.\d+\.(gallerySection|projectGallery)$/.test(path))M.ensureFutureGallery(data);}
 function status(text){$('#status').textContent=text;}
 const HISTORY_LIMIT=200;
-let draftReady=false,draftVersion=0,draftSavedVersion=0,draftSavingVersion=-1,draftSavedTime=0,draftError='',draftWritePromise=null,latestRemote=null,inlineChanged=false,resizeChanged=false;
+let draftReady=false,draftVersion=0,draftSavedVersion=0,draftSavingVersion=-1,draftSavedTime=0,draftError='',draftMissingAssets=[],draftWritePromise=null,latestRemote=null,inlineChanged=false,resizeChanged=false;
 function mark(refresh=true){dirty=true;status('Draft changes · not published');queueDraft();clearTimeout(previewTimer);if(refresh&&!objectEditing)previewTimer=setTimeout(preview,120);updateUndo();}
 function captureEdit(label=''){
  return {data:clone(data),key,selected,mode,imagePath,textPath,time:Date.now(),label:label||'Before editing '+(M.pageInfo(data,key)?.title||'your portfolio')};
@@ -193,13 +193,14 @@ async function uploadMediaBatch(files,report){
    const video=original.type.startsWith('video/')||mediaVideo(original.name),result=await window.PortfolioMediaUpload.prepare(original,{video,onStatus:report}),file=result.file,owner=mediaOwner(uploadKey);
    if(!owner)throw new Error('The project is no longer available.');
    const src='/media/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)+'-'+file.name.toLowerCase().replace(/[^a-z0-9._-]/g,'-');
+   const stableBulkMedia=new Blob([await file.arrayBuffer()],{type:file.type});
    if(!added)remember('Before bulk media upload');
-   assets.set(src,{blob:file,url:URL.createObjectURL(file)});
+   assets.set(src,{blob:stableBulkMedia,url:URL.createObjectURL(stableBulkMedia)});
    if(result.poster){const poster=src+'-first-frame.jpg';assets.set(poster,{blob:result.poster,url:URL.createObjectURL(result.poster)});data.videoPosters||={};data.videoPosters[src]=poster;}
    keepMedia(owner,src,original.name);added++;mark(false);mediaTray.render();
   }catch(error){errors.push(original.name+': '+error.message);}
  }
- const saved=await saveDraft(),info=M.pageInfo(data,uploadKey),draft=info?.project&&!M.isProjectPublic(info.project);const message=`Added ${added} of ${files.length} files to ${info?.title||'the media library'}.${errors.length?' '+errors.join(' '):saved?draft?' Draft saved in this browser. Make the project Public to publish these files.':' Draft saved; Publish saves them to the website.':' Use Download changes to keep a backup.'}`;report(message);status(message);
+ const saved=await saveDraft(),info=M.pageInfo(data,uploadKey),draft=info?.project&&!M.isProjectPublic(info.project);const message=`Added ${added} of ${files.length} files to ${info?.title||'the media library'}.${errors.length?' '+errors.join(' '):saved?missingIn().length?' Draft text saved. Replace missing media listed in Download changes.':draft?' Draft saved in this browser. Make the project Public to publish these files.':' Draft saved; Publish saves them to the website.':' Use Download changes to keep a backup.'}`;report(message);status(message);
  }finally{mediaUploading=false;}
 }
 const mediaTray=window.PortfolioMediaPanel.mount({root:$('#media-sidebar'),getItems:projectMedia,getTitle:()=>M.pageInfo(data,key)?.title||'Media',getKey:()=>key,url,place:placeMedia,receive:returnMedia,remove:removeTrayMedia,upload:uploadMediaBatch,close:()=>mediaPanel(false)});
@@ -220,7 +221,9 @@ async function request(path,{method='GET',body,auth=token,label='the request'}={
 function decode64(text){return new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s/g,'')),c=>c.charCodeAt(0)));}
 function encode64(buffer){const bytes=new Uint8Array(buffer);let result='';for(let i=0;i<bytes.length;i+=32768)result+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(result);}
 async function readRemote(auth='',ref='main'){const result=await request('/contents/content.json?ref='+encodeURIComponent(ref),{auth});return {data:JSON.parse(decode64(result.content)),sha:result.sha};}
-function usedAssets(snapshot=data){const {videoPosters,...content}=snapshot;const references=JSON.stringify(content,(field,value)=>field==='mediaLibraryHidden'?undefined:value);let text=references;for(const [source,poster]of Object.entries(videoPosters||{}))if(references.includes(source))text+=' '+poster;return [...assets].filter(([path])=>text.includes(path));}
+function mediaReferences(snapshot=data){if(!snapshot)return '';const {videoPosters,...content}=snapshot;const references=JSON.stringify(content,(field,value)=>field==='mediaLibraryHidden'?undefined:value);let text=references;for(const [source,poster]of Object.entries(videoPosters||{}))if(references.includes(source))text+=' '+poster;return text;}
+function usedAssets(snapshot=data){const text=mediaReferences(snapshot);return [...assets].filter(([path])=>text.includes(path));}
+function missingIn(snapshot=data){const text=mediaReferences(snapshot);return draftMissingAssets.filter(path=>text.includes(path));}
 async function publishBase(expected){
  const head=await request('/git/ref/heads/main'),sha=head.object.sha;
  const [remote,commit]=await Promise.all([readRemote(token,sha),request('/git/commits/'+sha)]);
@@ -248,6 +251,7 @@ async function publish(){
  M.validate(snapshot);
  for(const [path,item]of pendingAssets)window.PortfolioMediaUpload.checkSize(item.blob,/^video\//.test(item.blob.type)||/\.(mp4|mov|webm|m4v|ogv|gif)$/i.test(path));
  if(drafts&&!await saveDraft(true))throw new Error('Your draft projects could not be saved in this browser. Use Download changes to keep a backup before publishing.');
+ const missing=missingIn(snapshot);if(missing.length)throw new Error('Replace or remove the unavailable media before publishing: '+missing.map(path=>path.split('/').pop()).join(', ')+'. Download changes for a backup.');
  await publishBase(expected);
  for(const [path,item] of pendingAssets){const name=path.split('/').pop(),size=(item.blob.size/1024/1024).toFixed(1);if(!item.sha){status('Uploading '+name+' ('+size+' MB)…');const blob=await request('/git/blobs',{method:'POST',body:{content:encode64(await item.blob.arrayBuffer()),encoding:'base64'},label:'the upload of '+name+' ('+size+' MB)'});item.sha=blob.sha;}tree.push({path:path.slice(1),mode:'100644',type:'blob',sha:item.sha});}
  status('Saving the page and media…');await savePublishedFiles(tree,expected);
@@ -255,13 +259,14 @@ async function publish(){
  }catch(error){status(error.message);}finally{saving=false;$('#publish').disabled=false;}
 }
 function updateDraftStatus(){
- const node=$('#draft-status');node.dataset.error=String(!!draftError);
+ const node=$('#draft-status'),missing=missingIn();node.dataset.error=String(!!draftError||!!missing.length);
  if(draftError){node.textContent='Draft not saved · '+draftError;return;}
  if(draftVersion>draftSavedVersion){node.textContent='Saving draft…';return;}
+ if(missing.length){node.textContent='Draft text saved · '+missing.length+' media file(s) need replacement. Download changes for a backup.';return;}
  node.textContent=draftSavedTime?'Draft saved on this device · '+new Date(draftSavedTime).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(dirty?' · not published':''):'Autosave on · publish when you’re ready';
 }
 function draftSnapshot(){
- return {version:2,data:clone(data),baseData:clone(baseData),key,selected,mode,imagePath,textPath,device,dirty,history:clone(history),future:clone(future),assets:[...assets].map(([path,item])=>({path,blob:item.blob})),time:Date.now()};
+ return {version:2,data:clone(data),baseData:clone(baseData),key,selected,mode,imagePath,textPath,device,dirty,history:clone(history),future:clone(future),missingAssets:draftMissingAssets.slice(),assets:[...assets].map(([path,item])=>({path,blob:item.blob})),time:Date.now()};
 }
 function queueDraft(){
  if(!draftReady)return;draftVersion++;updateDraftStatus();clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,150);
@@ -272,8 +277,8 @@ function saveDraft(force=false){
  if(!force&&draftSavingVersion===draftVersion&&draftWritePromise)return draftWritePromise;
  if(!force&&draftSavedVersion===draftVersion&&!draftError)return Promise.resolve(true);
  const attempt=draftVersion,record=draftSnapshot();draftSavingVersion=attempt;
- draftWritePromise=window.PortfolioDraftStore.save(record).then(time=>{
-  draftSavedVersion=Math.max(draftSavedVersion,attempt);draftSavedTime=Math.max(draftSavedTime,time);draftError='';updateDraftStatus();return true;
+ draftWritePromise=window.PortfolioDraftStore.save(record).then(result=>{
+  draftSavedVersion=Math.max(draftSavedVersion,attempt);draftSavedTime=Math.max(draftSavedTime,result.time);draftMissingAssets=result.missingAssets||[];draftError='';updateDraftStatus();return true;
  }).catch(error=>{
   draftError=(error?.message||'Browser storage is unavailable.')+' Use Download changes to keep a backup.';draftSavingVersion=-1;updateDraftStatus();return false;
  });
@@ -289,7 +294,7 @@ function restoreSaved(record){
  if(saved.futureProjectsRepairVersion!==1){history.push({data:saved,key:record.key||'gallery',time:Date.now(),label:'Before repairing future projects'});history=history.slice(-HISTORY_LIMIT);}
  baseData=clone(record.baseData||record.data);dirty=!!record.dirty;device=[390,768,1200].includes(record.device)?record.device:1200;
  for(const item of record.assets||[]){if(typeof item.path==='string'&&item.blob instanceof Blob){const previous=assets.get(item.path);if(previous)URL.revokeObjectURL(previous.url);assets.set(item.path,{blob:item.blob,url:URL.createObjectURL(item.blob)});}}
- draftSavedTime=Number(record.time)||0;updateUndo();updateDraftStatus();
+ draftMissingAssets=Array.isArray(record.missingAssets)?record.missingAssets.slice():[];draftSavedTime=Number(record.time)||0;updateUndo();updateDraftStatus();
 }
 function renderHistory(){
  $('#history-summary').textContent=history.length||future.length?history.length+' previous '+(history.length===1?'edit':'edits')+' · '+future.length+' redo '+(future.length===1?'step':'steps'):'Your previous edits will appear here as you work.';
@@ -304,14 +309,14 @@ $('#history-list').addEventListener('click',event=>{
 // Small dependency-free ZIP writer. Files are stored without compression, preserving uploaded bytes.
 function zip(files){const table=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});const crc=bytes=>{let n=0xffffffff;for(const b of bytes)n=table[(n^b)&255]^(n>>>8);return(n^0xffffffff)>>>0;};let offset=0;const local=[],central=[];for(const file of files){const name=new TextEncoder().encode(file.name),bytes=file.bytes,checksum=crc(bytes),header=new Uint8Array(30+name.length),v=new DataView(header.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,checksum,true);v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,name.length,true);header.set(name,30);local.push(header,bytes);const entry=new Uint8Array(46+name.length),c=new DataView(entry.buffer);c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint32(16,checksum,true);c.setUint32(20,bytes.length,true);c.setUint32(24,bytes.length,true);c.setUint16(28,name.length,true);c.setUint32(42,offset,true);entry.set(name,46);central.push(entry);offset+=header.length+bytes.length;}const size=central.reduce((n,b)=>n+b.length,0),end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,size,true);v.setUint32(16,offset,true);return new Blob([...local,...central,end],{type:'application/zip'});}
 function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);}
-async function download(){try{M.validate(data);const files=[{name:'content.json',bytes:new TextEncoder().encode(JSON.stringify(data,null,2)+'\n')}];for(const [path,item]of usedAssets())files.push({name:path.slice(1),bytes:new Uint8Array(await item.blob.arrayBuffer())});files.push({name:'UPLOAD.txt',bytes:new TextEncoder().encode('This editor backup includes all projects, including Draft projects, and new uploaded media. Restore content.json with Page settings > Import content backup in the portfolio editor. Use the editor Publish button to upload Public projects and their media; Draft projects are skipped. Manually uploading this backup to GitHub would also upload its Draft projects.\n')});downloadBlob(zip(files),'portfolio-content-changes.zip');status('Downloaded an editor backup, including Draft projects and new media. Publish updates Public projects only.');}catch(e){status(e.message);}}
+async function download(){try{const missingMedia=new Map(missingIn().map(path=>[path,'This file was not available in the saved draft.']));const files=[{name:'content.json',bytes:new TextEncoder().encode(JSON.stringify(data,null,2)+'\n')}];for(const [path,item]of usedAssets()){try{files.push({name:path.slice(1),bytes:new Uint8Array(await item.blob.arrayBuffer())});missingMedia.delete(path);}catch(error){missingMedia.set(path,error?.message||String(error));}}if(missingMedia.size)files.push({name:"RECOVERY.txt",bytes:new TextEncoder().encode("Some local media files could not be read. The included content.json retains the editor content and media references. Locate and reselect these files before publishing to avoid broken media.\n\n"+[...missingMedia].map(([path,error])=>path+": "+error).join("\n")+"\n")});files.push({name:'UPLOAD.txt',bytes:new TextEncoder().encode('This editor backup includes all projects, including Draft projects, and new uploaded media. Restore content.json with Page settings > Import content backup in the portfolio editor. Use the editor Publish button to upload Public projects and their media; Draft projects are skipped. Manually uploading this backup to GitHub would also upload its Draft projects.\n')});downloadBlob(zip(files),'portfolio-content-changes.zip');status(missingMedia.size?"Partial backup downloaded. "+missingMedia.size+" media file(s) could not be read. See RECOVERY.txt before publishing.":"Downloaded an editor backup, including Draft projects and new media. Publish updates Public projects only.");}catch(e){status(e.message);}}
 async function upload(file){
  if(!file)return;
  const target=pendingUpload,motionPath=pendingMotionPath,motion=pendingMotion,video=/\.(video|previewVideo)$/.test(target)||get(target.replace(/\.src$/,'.type'))==='video';pendingMotionPath='';pendingMotion='';
  try{
   const result=await window.PortfolioMediaUpload.prepare(file,{video,onStatus:status});file=result.file;
   const name=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,'-'),path='/media/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)+'-'+name;
-  assets.set(path,{blob:file,url:URL.createObjectURL(file)});const posterPath=path+'-first-frame.jpg';if(result.poster)assets.set(posterPath,{blob:result.poster,url:URL.createObjectURL(result.poster)});
+  const stableSingleMedia=new Blob([await file.arrayBuffer()],{type:file.type});assets.set(path,{blob:stableSingleMedia,url:URL.createObjectURL(stableSingleMedia)});const posterPath=path+'-first-frame.jpg';if(result.poster)assets.set(posterPath,{blob:result.poster,url:URL.createObjectURL(result.poster)});
   mutate(()=>{set(target,path);if(result.poster){data.videoPosters||={};data.videoPosters[path]=posterPath;}if(motionPath)set(motionPath,file.type==='image/gif'||/\.gif$/i.test(file.name)?'loop':motion||'controls');});
   if(result.converted)status('Photo added to draft · HEIC converted to JPEG.');
   else if(result.posterUnavailable)status('Video added to draft. This browser could not create its thumbnail; add a Photo / thumbnail if the first frame looks blank.');
@@ -407,7 +412,7 @@ $('#site-settings').onclick=()=>{if(mode==='site'&&document.body.classList.conta
 $('#toggle-details').onclick=()=>details(!document.body.classList.contains('details-open'));$('#reload-preview').onclick=loadPreview;
 $('#undo').onclick=()=>{if(!history.length)return;future.push(captureEdit('Redo edit'));restoreEdit(history.pop());mark();renderAll();};$('#redo').onclick=()=>{if(!future.length)return;history.push(captureEdit());if(history.length>HISTORY_LIMIT)history.shift();restoreEdit(future.pop());mark();renderAll();};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.target.matches('input,textarea,[contenteditable]')){e.preventDefault();$(e.shiftKey?'#redo':'#undo').click();}});
-$('#connection').onclick=()=>{if(token){token='';$('#connection').textContent='Connect GitHub';status('Disconnected. Your draft remains saved in this browser.');}else $('#connect-dialog').showModal();};
+$('#connection').onclick=()=>{if(token){token='';$('#connection').textContent='Connect GitHub';status('Disconnected from GitHub. Check the draft status for local save progress.');}else $('#connect-dialog').showModal();};
 $('#connect-form').onsubmit=async e=>{e.preventDefault();const value=$('#token').value.trim();try{const repo=await request('',{auth:value});await readRemote(value);if(repo.permissions&&repo.permissions.push===false)throw new Error('This token can read the repository but cannot publish. Create a fine-grained token for jleo0312.github.io with Repository permissions → Contents: Read and write.');token=value;$('#token').value='';$('#connect-error').textContent='';$('#connect-dialog').close();$('#connection').textContent='Disconnect GitHub';status('Connected with repository write access. Use Publish to save your draft to GitHub.');}catch(error){$('#connect-error').textContent=error.message;}};
 $('#publish').onclick=publish;$('#download').onclick=download;$('#file-upload').onchange=e=>upload(e.target.files[0]);
 $('#import-content').onchange=async e=>{try{const imported=M.upgrade(JSON.parse(await e.target.files[0].text()));M.validate(imported);mutate(()=>{data=imported;key='home';selected='';});}catch(error){status(error.message);}};
