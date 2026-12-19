@@ -215,27 +215,66 @@ function githubError(response,path,payload={},label='the request'){
  else if(response.status===403&&/rate limit|abuse|secondary|spam/i.test(detail))message='GitHub temporarily limited requests. Wait a few minutes, then try Publish again. '+detail;
  else if(response.status===403)message='GitHub denied '+label+'. This editor needs Repository permissions → Contents: Read and write. '+detail;
  if(response.status===413||/too large|size limit|exceeds.*size/i.test(detail))message+=' Compress or trim the file, then replace it and try again.';
- const error=new Error(message+' Your draft is still safe.');error.status=response.status;error.path=path;return error;
+ const error=new Error(message+' Your edits remain in the editor; check the draft status before refreshing.');error.status=response.status;error.path=path;return error;
 }
-async function request(path,{method='GET',body,auth=token,label='the request'}={}){const response=await fetch(API+path,{method,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(auth?{Authorization:'Bearer '+auth}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});if(!response.ok){let payload={};try{payload=await response.json();}catch{}throw githubError(response,path,payload,label);}return response.status===204?{}:response.json();}
+function networkError(path,label){
+ const error=new Error('Could not reach GitHub during '+label+'. Check your internet connection or try Publish again in a moment. Your edits remain in the editor; check the draft status before refreshing.');
+ error.path=path;error.network=true;return error;
+}
+const retryableGitHubError=error=>error.network||[502,503,504].includes(error.status);
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function request(path,{method='GET',body,auth=token,label='the request',retry=true}={}){
+ // Creating unattached Git objects is safe to retry. Moving the branch is handled separately.
+ const safe=retry&&(method==='GET'||(method==='POST'&&['/git/blobs','/git/trees','/git/commits'].includes(path)));
+ const options={method,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(auth?{Authorization:'Bearer '+auth}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})};
+ for(let attempt=0;;attempt++){
+  let failure,response;
+  try{response=await fetch(API+path,options);}catch{failure=networkError(path,label);}
+  if(response){
+   if(!response.ok){let payload={};try{payload=await response.json();}catch{}failure=githubError(response,path,payload,label);}
+   else if(response.status===204)return {};
+   else{try{return await response.json();}catch{failure=networkError(path,label);}}
+  }
+  if(!safe||!retryableGitHubError(failure)||attempt>=2)throw failure;
+  if(saving)status('Connection interrupted during '+label+'. Retrying ('+(attempt+1)+'/2)…');
+  await pause(750*(attempt+1));
+ }
+}
 function decode64(text){return new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s/g,'')),c=>c.charCodeAt(0)));}
 function encode64(buffer){const bytes=new Uint8Array(buffer);let result='';for(let i=0;i<bytes.length;i+=32768)result+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(result);}
-async function readRemote(auth='',ref='main'){const result=await request('/contents/content.json?ref='+encodeURIComponent(ref),{auth});return {data:JSON.parse(decode64(result.content)),sha:result.sha};}
+async function readRemote(auth='',ref='main'){const result=await request('/contents/content.json?ref='+encodeURIComponent(ref),{auth,label:'loading the published content',retry:!!auth});return {data:JSON.parse(decode64(result.content)),sha:result.sha};}
 function mediaReferences(snapshot=data){if(!snapshot)return '';const {videoPosters,...content}=snapshot;const references=JSON.stringify(content,(field,value)=>field==='mediaLibraryHidden'?undefined:value);let text=references;for(const [source,poster]of Object.entries(videoPosters||{}))if(references.includes(source))text+=' '+poster;return text;}
 function usedAssets(snapshot=data){const text=mediaReferences(snapshot);return [...assets].filter(([path])=>text.includes(path));}
 function missingIn(snapshot=data){const text=mediaReferences(snapshot);return draftMissingAssets.filter(path=>text.includes(path));}
 async function publishBase(expected){
- const head=await request('/git/ref/heads/main'),sha=head.object.sha;
- const [remote,commit]=await Promise.all([readRemote(token,sha),request('/git/commits/'+sha)]);
+ const head=await request('/git/ref/heads/main',{label:'checking the latest website revision'}),sha=head.object.sha;
+ const [remote,commit]=await Promise.all([readRemote(token,sha),request('/git/commits/'+sha,{label:'reading the latest website revision'})]);
  if(!same(remote.data,expected))throw new Error('The content changed in another editor. Your draft is preserved. Download a backup before reloading the latest website.');
  return {sha,tree:commit.tree.sha};
+}
+async function updatePublishedRef(commit,base){
+ for(let attempt=0;;attempt++){
+  try{await request('/git/refs/heads/main',{method:'PATCH',body:{sha:commit,force:false},label:'updating the website'});return;}
+  catch(error){
+   if(!retryableGitHubError(error))throw error;
+   // The update could have succeeded even if its response never reached this browser.
+   status('Connection interrupted. Checking whether GitHub saved the website…');
+   let current;
+   try{current=(await request('/git/ref/heads/main',{label:'confirming the website update'})).object.sha;}
+   catch{throw new Error('GitHub did not confirm the website update. It may have completed. Keep this editor open and check your connection before trying Publish again.');}
+   if(current===commit)return;
+   if(current!==base)throw new Error('The website changed while the connection was interrupted. Keep your draft and download a backup before reloading.');
+   if(attempt>=2)throw error;
+   await pause(750*(attempt+1));
+  }
+ }
 }
 async function savePublishedFiles(files,expected){
  let base=await publishBase(expected);
  for(let attempt=0;attempt<3;attempt++){
   const tree=await request('/git/trees',{method:'POST',body:{base_tree:base.tree,tree:files},label:'the page and media files'});
   const commit=await request('/git/commits',{method:'POST',body:{message:'Update portfolio from visual editor',tree:tree.sha,parents:[base.sha]},label:'the website save'});
-  try{await request('/git/refs/heads/main',{method:'PATCH',body:{sha:commit.sha,force:false},label:'the website update'});return;}
+  try{await updatePublishedRef(commit.sha,base.sha);return;}
   catch(error){
    if(error.path!=='/git/refs/heads/main'||![409,422].includes(error.status))throw error;
    const latest=await publishBase(expected);if(latest.sha===base.sha)throw error;
@@ -253,7 +292,7 @@ async function publish(){
  if(drafts&&!await saveDraft(true))throw new Error('Your draft projects could not be saved in this browser. Use Download changes to keep a backup before publishing.');
  const missing=missingIn(snapshot);if(missing.length)throw new Error('Replace or remove the unavailable media before publishing: '+missing.map(path=>path.split('/').pop()).join(', ')+'. Download changes for a backup.');
  await publishBase(expected);
- for(const [path,item] of pendingAssets){const name=path.split('/').pop(),size=(item.blob.size/1024/1024).toFixed(1);if(!item.sha){status('Uploading '+name+' ('+size+' MB)…');const blob=await request('/git/blobs',{method:'POST',body:{content:encode64(await item.blob.arrayBuffer()),encoding:'base64'},label:'the upload of '+name+' ('+size+' MB)'});item.sha=blob.sha;}tree.push({path:path.slice(1),mode:'100644',type:'blob',sha:item.sha});}
+ for(const [path,item] of pendingAssets){const name=path.split('/').pop(),size=(item.blob.size/1024/1024).toFixed(1);if(!item.sha){status('Uploading '+name+' ('+size+' MB)…');let bytes;try{bytes=await item.blob.arrayBuffer();}catch{throw new Error('Could not read '+name+' from this browser. Download changes to back up your other edits, then replace or remove this media file before publishing.');}const blob=await request('/git/blobs',{method:'POST',body:{content:encode64(bytes),encoding:'base64'},label:'uploading '+name+' ('+size+' MB)'});item.sha=blob.sha;}tree.push({path:path.slice(1),mode:'100644',type:'blob',sha:item.sha});}
  status('Saving the page and media…');await savePublishedFiles(tree,expected);
  baseData=snapshot;baseSha='';dirty=!same(data,snapshot);draftVersion++;await saveDraft(true);status(!same(data,working)?'Saved to GitHub. Newer draft edits are still unpublished.':drafts?`Saved to GitHub. Public changes published; ${drafts} draft project${drafts===1?'':'s'} kept in this browser.`:'Saved to GitHub. The website will update after publishing finishes.');
  }catch(error){status(error.message);}finally{saving=false;$('#publish').disabled=false;}
