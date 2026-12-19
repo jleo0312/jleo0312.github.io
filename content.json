@@ -2316,7 +2316,15 @@
           },
           "loop": false,
           "muted": false,
-          "elements": []
+          "elements": [
+            {
+              "id": "text:pages/professional-projects/gallerySettings/subtitle",
+              "x": 4.050472796385509,
+              "y": 11.941454926981526,
+              "width": 93.92583255236183,
+              "height": 127.99517822265625
+            }
+          ]
         },
         {
           "id": "professional-section-5a952903-341a-4188-bb5a-8278b5313e6d",
