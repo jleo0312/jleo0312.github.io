@@ -543,7 +543,9 @@
       "thumbnailMotion": "loop",
       "thumbnailStyle": {
         "enabled": true,
-        "fit": "cover"
+        "fit": "cover",
+        "focalX": 49,
+        "focalY": 68
       },
       "mediaLibraryHidden": [],
       "mediaLibrary": [
