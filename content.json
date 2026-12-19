@@ -456,6 +456,68 @@
       }
     },
     {
+      "title": "Homemade Aluminum Stock",
+      "slug": "homemade-billet-aluminum-stock",
+      "publicationStatus": "public",
+      "showInGallery": true,
+      "gallerySection": "main",
+      "projectGallery": "personal",
+      "featuredOnHomepage": false,
+      "photos": [],
+      "sections": [
+        {
+          "id": "original-projectIntro",
+          "type": "projectIntro",
+          "visible": true
+        },
+        {
+          "id": "section-1b28935b-1421-4747-b13b-3709abaefb62",
+          "type": "photoText",
+          "visible": true,
+          "image": "",
+          "heading": "",
+          "text": "",
+          "caption": "",
+          "showCaption": true,
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44,
+          "imageStyle": {
+            "enabled": true,
+            "previewVideo": "/media/mxsdo7gq-bdfx0-microsoftteams-video.mp4",
+            "previewBehavior": "controls"
+          },
+          "elements": [
+            {
+              "id": "image:projects/homemade-billet-aluminum-stock/sections/section-1b28935b-1421-4747-b13b-3709abaefb62/imageStyle",
+              "x": 8.670095970042995,
+              "y": 0,
+              "width": 36.076422873607676,
+              "height": 734.4000244140625
+            }
+          ]
+        },
+        {
+          "id": "original-projectEnd",
+          "type": "projectEnd",
+          "visible": true
+        }
+      ],
+      "useSections": true,
+      "description": "Using my waste oil furnace, I successfully made my own aluminum stock by melting aluminum cans. In a CNC mill, I squared all the sides and it's now a piece of usable stock.\n",
+      "video": "/media/mxsdnwbo-4aez5-microsoftteams-video.mp4",
+      "videoStyle": {
+        "enabled": true,
+        "previewBehavior": "controls"
+      },
+      "previewVideo": "/media/mxu1b99b-3bo56-machined-ingot.mp4",
+      "thumbnailMotion": "loop",
+      "thumbnailStyle": {
+        "enabled": true,
+        "fit": "cover"
+      }
+    },
+    {
       "title": "1989 Toyota Pickup",
       "showInGallery": true,
       "featuredOnHomepage": true,
@@ -2133,7 +2195,10 @@
     "/media/muwvtnuy-rw9a4-infusion.mov": "/media/muwvtnuy-rw9a4-infusion.mov-first-frame.jpg",
     "/media/muwx0p3o-tsyj9-furnace-1080p60-under25mb.mp4": "/media/muwx0p3o-tsyj9-furnace-1080p60-under25mb.mp4-first-frame.jpg",
     "/media/mvcmjd1u-6g0cv-3-piece-assembly.mp4": "/media/mvcmjd1u-6g0cv-3-piece-assembly.mp4-first-frame.jpg",
-    "/media/mvcmjj80-x9yzm-3-piece-assembly.mp4": "/media/mvcmjj80-x9yzm-3-piece-assembly.mp4-first-frame.jpg"
+    "/media/mvcmjj80-x9yzm-3-piece-assembly.mp4": "/media/mvcmjj80-x9yzm-3-piece-assembly.mp4-first-frame.jpg",
+    "/media/mxsdnwbo-4aez5-microsoftteams-video.mp4": "/media/mxsdnwbo-4aez5-microsoftteams-video.mp4-first-frame.jpg",
+    "/media/mxsdo7gq-bdfx0-microsoftteams-video.mp4": "/media/mxsdo7gq-bdfx0-microsoftteams-video.mp4-first-frame.jpg",
+    "/media/mxu1b99b-3bo56-machined-ingot.mp4": "/media/mxu1b99b-3bo56-machined-ingot.mp4-first-frame.jpg"
   },
   "projectAliases": {
     "3-piece-compression-mold-2": "3-piece-compression-mold",
