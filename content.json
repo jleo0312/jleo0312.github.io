@@ -485,7 +485,8 @@
           "imageStyle": {
             "enabled": true,
             "previewVideo": "/media/mxu2k4tl-h4dxc-microsoftteams-video.mp4",
-            "previewBehavior": "controls"
+            "previewBehavior": "controls",
+            "fit": "cover"
           },
           "elements": [
             {
@@ -512,7 +513,8 @@
           "imageStyle": {
             "enabled": true,
             "previewVideo": "/media/mxsdnwbo-4aez5-microsoftteams-video.mp4",
-            "previewBehavior": "controls"
+            "previewBehavior": "controls",
+            "fit": "cover"
           },
           "elements": [
             {
