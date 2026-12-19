@@ -541,24 +541,6 @@ function bindBuildWords(data) {
   line.replaceChildren('I like to build ', slot);
 
   // All endings share the same grid cell, keeping the rest of the hero still.
-  let lastWidth = 0;
-  const fit = () => {
-    const width = slot.clientWidth;
-    if (!width || width === lastWidth) return;
-    lastWidth = width;
-    for (const word of words) word.style.cssText = 'font-size:1em;white-space:nowrap';
-    // A wrapped hidden phrase increases the shared row height for every word.
-    const mobile = window.matchMedia('(max-width: 650px)').matches;
-    const sizes = words.map(word => {
-      const measured = word.scrollWidth;
-      if (measured <= width) return 1;
-      return mobile ? Math.max(.5, (width - 4) / measured) : Math.max(.72, width / measured);
-    });
-    words.forEach((word, i) => { word.style.cssText = 'font-size:' + sizes[i] + 'em'; });
-  };
-  fit();
-  const resize = new ResizeObserver(fit);
-  resize.observe(slot);
   const note = document.getElementById('welcome-note');
   const events = new AbortController();
   let index = 0, timer, visible = false, animations = [];
@@ -592,7 +574,6 @@ function bindBuildWords(data) {
     animations.forEach(animation => animation.cancel());
     events.abort();
     observer.disconnect();
-    resize.disconnect();
   });
 }
 function renderHero(data) {
