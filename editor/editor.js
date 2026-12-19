@@ -67,7 +67,7 @@ function panelControls(s,path){
  return `<details open data-background-controls><summary>Background and shape</summary>${plainField('Background color',p+'.color','color','#f3f1ec')}${plainField('Transparent background',p+'.transparent','checkbox',plain)}${plainField('Text color',p+'.textColor','color','#3f3f43')}${select('Background shape',p+'.shape',[['square','Rectangle'],['rounded','Rounded rectangle'],['pill','Pill / oval'],['custom','Custom corners']],plain?'square':'rounded')}${range('Custom corner radius',p+'.radius',0,120,16,' px')}<p class="help">Custom corner radius applies when Custom corners is selected.</p>${range('Padding inside background',p+'.padding',0,120,plain?0:32,' px')}<button data-reset-panel>Reset background</button></details>`;
 }
 function layoutControls(path,photo=true){return `<details open><summary>Section layout</summary>${photo?`${select('Photo placement',path+'.imagePosition',[['left','Photo left / text right'],['right','Photo right / text left'],['above','Photo above text'],['below','Photo below text']],'left')}${range('Photo column size',path+'.imageWidth',10,90,56,'%')}${range('Text column size',path+'.textWidth',10,90,44,'%')}`:''}${select('Content width',path+'.contentWidth',[['default','Default'],['narrow','Narrow'],['wide','Wide'],['full','Full width']],'default')}${select('Vertical alignment',path+'.alignment',[['start','Top'],['center','Center'],['end','Bottom']],'center')}${select('Text alignment',path+'.textAlign',[['left','Left'],['center','Center'],['right','Right']],'left')}${select('Text size',path+'.textSize',[['small','Small'],['normal','Medium'],['large','Large']],'normal')}${range('Gap between photo and text',path+'.gap',0,100,46,' px')}${range('Space above section',path+'.spacingTop',0,200,0,' px')}${range('Space below section',path+'.spacingBottom',0,200,0,' px')}${plainField('Show section',path+'.visible','checkbox',true)}</details>`;}
-function projectFields(project){const p=`projects.${data.projects.indexOf(project)}`;return `${select('Visibility',p+'.publicationStatus',[['draft','Draft · keep in editor'],['public','Public · include when publishing']],M.isProjectPublic(project)?'public':'draft')}<p class="help">Draft projects and their new uploads stay in this browser when you Publish. Download changes includes them in your backup.</p>${plainField('Project title',p+'.title')}<label class="field">Homepage phrase<input type="text" data-path="${p}.buildPhrase" value="${escape(project.buildPhrase||'')}" placeholder="${escape(window.defaultBuildPhrase?.(project)||project.title)}"><small>Complete “I like to build …” with a short phrase like “camera mounts”. Leave blank to use the suggested words.</small></label>${plainField('Include in homepage rotation',p+'.showBuildPhrase','checkbox',true)}<p class="help">Public main gallery projects rotate in gallery order. Drafts, hidden cards and future projects are skipped.</p>${plainField('Project address',p+'.slug','text','','Lowercase letters, numbers and dashes. Changing this also changes its link.')}${plainField('Description',p+'.description','textarea')}${select('Project gallery',p+'.projectGallery',[['personal','Personal projects'],['professional','Professional projects']],M.projectGallery(project))}${select('Gallery section',p+'.gallerySection',[['main','Main gallery'],['future','Future projects']],M.projectPlacement(project))}${plainField('Show project card',p+'.showInGallery','checkbox',true)}${plainField('Feature on homepage',p+'.featuredOnHomepage','checkbox',true)}${select('Homepage order',p+'.homepageOrder',[['auto','Automatic'],...Array.from({length:9},(_,i)=>[String(i+1),String(i+1)])],'auto')}<p class="help">Project cards use the video’s first frame when no thumbnail photo is selected.</p>${mediaField('Thumbnail image',p+'.thumbnail','image','','Remove thumbnail')}${plainField('Image description',p+'.thumbnailAlt')}${imageControls(p+'.thumbnailStyle',{position:true})}${mediaField('Thumbnail preview video',p+'.previewVideo','video')}${select('Preview behavior',p+'.thumbnailMotion',[['hover','Play on hover / while visible'],['loop','Loop automatically'],['still','Thumbnail image only']],'hover')}${select('Thumbnail fit',p+'.thumbnailFit',[['cover','Fill frame'],['contain','Show entire video']],'cover')}${plainField('Cover text when no photo',p+'.coverText','textarea')}${select('Cover color',p+'.theme',[['silver','Silver'],['dark','Dark'],['blue','Blue']],'silver')}`;}
+function projectFields(project){const p=`projects.${data.projects.indexOf(project)}`;return `${select('Visibility',p+'.publicationStatus',[['draft','Draft · keep in editor'],['public','Public · include when publishing']],M.isProjectPublic(project)?'public':'draft')}<p class="help">Draft projects and their new uploads stay in this browser when you Publish. Download changes includes them in your backup.</p>${plainField('Project title',p+'.title')}<label class="field">Homepage phrase<input type="text" data-path="${p}.buildPhrase" value="${escape(project.buildPhrase||'')}" placeholder="${escape(window.defaultBuildPhrase?.(project)||project.title)}"><small>Complete “I like to build …” with a short phrase like “camera mounts”. Leave blank to use the suggested words.</small></label>${plainField('Include in homepage rotation',p+'.showBuildPhrase','checkbox',true)}<p class="help">Automatic homepage phrases follow public main gallery projects. Custom phrases can be set in Homepage scrolling text.</p>${plainField('Project address',p+'.slug','text','','Lowercase letters, numbers and dashes. Changing this also changes its link.')}${plainField('Description',p+'.description','textarea')}${select('Project gallery',p+'.projectGallery',[['personal','Personal projects'],['professional','Professional projects']],M.projectGallery(project))}${select('Gallery section',p+'.gallerySection',[['main','Main gallery'],['future','Future projects']],M.projectPlacement(project))}${plainField('Show project card',p+'.showInGallery','checkbox',true)}${plainField('Feature on homepage',p+'.featuredOnHomepage','checkbox',true)}${select('Homepage order',p+'.homepageOrder',[['auto','Automatic'],...Array.from({length:9},(_,i)=>[String(i+1),String(i+1)])],'auto')}<p class="help">Project cards use the video’s first frame when no thumbnail photo is selected.</p>${mediaField('Thumbnail image',p+'.thumbnail','image','','Remove thumbnail')}${plainField('Image description',p+'.thumbnailAlt')}${imageControls(p+'.thumbnailStyle',{position:true})}${mediaField('Thumbnail preview video',p+'.previewVideo','video')}${select('Preview behavior',p+'.thumbnailMotion',[['hover','Play on hover / while visible'],['loop','Loop automatically'],['still','Thumbnail image only']],'hover')}${select('Thumbnail fit',p+'.thumbnailFit',[['cover','Fill frame'],['contain','Show entire video']],'cover')}${plainField('Cover text when no photo',p+'.coverText','textarea')}${select('Cover color',p+'.theme',[['silver','Silver'],['dark','Dark'],['blue','Blue']],'silver')}`;}
 function removeBoxControl(){
  const mediaMatch=(imagePath||textPath).match(/\.items\.(\d+)\./),current=section();
  if(mediaMatch&&current?.type==='mediaPair'&&(current.autoBalance||M.futureMediaSections(data,key).includes(current.id)))return `<button class="danger" data-remove-media-card="${Number(mediaMatch[1])}">Remove box</button><p class="help">The other cards rebalance automatically. Undo restores this box.</p>`;
@@ -425,6 +425,60 @@ const projectSorter=window.PortfolioProjectOrder.mount({list:$('#project-list'),
  $('#project-order-status').textContent='Project moved to position '+(order.indexOf(id)+1)+' of '+order.length+'. Draft updated.';
 }});
 $('#manage-projects').onclick=()=>{if(!data)return;renderProjects();$('#projects-dialog').showModal();};
+// The homepage's animated endings are independent of the project catalog.
+let phraseRows=[],customPhrases=false;
+const phraseDialog=$('#build-phrase-dialog'),phraseList=$('#build-phrase-list');
+const phraseRow=value=>({id:M.id(),value});
+function refreshPhrasePreview(){
+ const first=M.cleanBuildPhrase(phraseRows[0]?.value)||'things';
+ $('#build-phrase-preview').textContent='I like to build '+first+'.';
+ $('#build-phrase-mode').textContent=customPhrases?'Custom list · independent of gallery order':'Automatic · follows visible main gallery projects';
+ $('#build-phrase-reset').disabled=!customPhrases;
+ $('#build-phrase-error').textContent='';
+}
+function renderPhraseRows(focusId,focusKind='input'){
+ phraseList.innerHTML=phraseRows.map((row,index)=>`<div class="project-placement-row build-phrase-row" data-project-id="${escape(row.id)}"><button type="button" class="project-drag-handle" data-project-drag aria-label="Reorder phrase ${index+1}" aria-describedby="build-phrase-help" aria-pressed="false" title="Drag or press Space to reorder"><svg viewBox="0 0 12 18" width="12" height="18" aria-hidden="true" fill="currentColor"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="9" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="3" cy="15" r="1.5"/><circle cx="9" cy="15" r="1.5"/></svg></button><label class="field"><span class="build-phrase-field-label">Phrase ${index+1}</span><input type="text" data-phrase-id="${escape(row.id)}" value="${escape(row.value)}" placeholder="e.g. camera mounts" maxlength="160"></label><button type="button" data-remove-phrase="${escape(row.id)}" aria-label="Remove phrase ${index+1}" ${phraseRows.length===1?'disabled':''}>Remove</button></div>`).join('');
+ refreshPhrasePreview();
+ if(focusId){const row=[...phraseList.children].find(row=>row.dataset.projectId===focusId);row?.querySelector(focusKind==='drag'?'[data-project-drag]':'input')?.focus({preventScroll:focusKind==='drag'});}
+}
+const phraseSorter=window.PortfolioProjectOrder.mount({list:phraseList,dialog:phraseDialog,announce:$('#build-phrase-order-status'),itemLabel:'phrase',onMove:(id,beforeId)=>{
+ const from=phraseRows.findIndex(row=>row.id===id),before=beforeId===null?phraseRows.length:phraseRows.findIndex(row=>row.id===beforeId);
+ if(from<0||before<0||before===from||before===from+1)return;
+ const scrollTop=phraseDialog.scrollTop,[row]=phraseRows.splice(from,1);
+ phraseRows.splice(before>from?before-1:before,0,row);customPhrases=true;renderPhraseRows(id,'drag');phraseDialog.scrollTop=scrollTop;
+ $('#build-phrase-order-status').textContent='Phrase moved to position '+(phraseRows.indexOf(row)+1)+' of '+phraseRows.length+'.';
+}});
+$('#manage-build-phrases').onclick=()=>{
+ if(!data)return;
+ customPhrases=Array.isArray(data.website?.home?.buildPhrases);phraseRows=M.homeBuildPhrases(data).map(phraseRow);
+ renderPhraseRows();phraseDialog.showModal();
+};
+phraseList.addEventListener('input',event=>{
+ const row=phraseRows.find(row=>row.id===event.target.dataset.phraseId);
+ if(!row)return;row.value=event.target.value;customPhrases=true;refreshPhrasePreview();
+});
+phraseList.addEventListener('click',event=>{
+ const button=event.target.closest('[data-remove-phrase]');if(!button||phraseRows.length<=1)return;
+ const index=phraseRows.findIndex(row=>row.id===button.dataset.removePhrase);if(index<0)return;
+ phraseRows.splice(index,1);customPhrases=true;renderPhraseRows(phraseRows[Math.min(index,phraseRows.length-1)].id);
+});
+$('#build-phrase-add').onclick=()=>{const row=phraseRow('');phraseRows.push(row);customPhrases=true;renderPhraseRows(row.id);};
+$('#build-phrase-reset').onclick=()=>{phraseRows=M.automaticBuildPhrases(data).map(phraseRow);customPhrases=false;renderPhraseRows();};
+$('#build-phrase-form').onsubmit=event=>{
+ event.preventDefault();
+ const values=phraseRows.map(row=>M.cleanBuildPhrase(row.value));
+ const empty=values.findIndex(value=>!value);
+ if(empty>=0){$('#build-phrase-error').textContent='Enter text for every phrase, or remove the empty row.';phraseList.children[empty]?.querySelector('input')?.focus();return;}
+ if(new Set(values.map(value=>value.toLowerCase())).size!==values.length){$('#build-phrase-error').textContent='Use a different text for each phrase.';return;}
+ const current=data.website?.home?.buildPhrases;
+ if(customPhrases?!same(values,current):Array.isArray(current)){
+  remember('Before editing homepage scrolling text');data.website||={};data.website.home||={};
+  if(customPhrases)data.website.home.buildPhrases=values;else delete data.website.home.buildPhrases;
+  mark();renderAll();
+ }
+ phraseDialog.close();
+ status('Homepage scrolling text is ready in your draft. Publish to update the website.');
+};
 let projectsBackdropDown=false;
 function outsideProjects(event){const rect=$('#projects-dialog').getBoundingClientRect();return event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom;}
 $('#projects-dialog').addEventListener('pointerdown',event=>{projectsBackdropDown=event.target===$('#projects-dialog')&&outsideProjects(event);});

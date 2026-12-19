@@ -179,6 +179,26 @@
   }
   function projectPlacement(project) {return project.gallerySection==='future'?'future':'main';}
   function isProjectPublic(project) {return project.publicationStatus!=='draft';}
+  function defaultBuildPhrase(project) {
+    const phrases={'waste-oil-powered-furnace':'waste oil furnaces','camera-mount':'camera mounts','toyota-engine-swap':'Toyota trucks','drone':'mini drones','carbon-fiber-coaster':'carbon fiber coasters','pencil-case':'pencil cases'};
+    return Object.hasOwn(phrases,project.slug)?phrases[project.slug]:String(project.title||'').trim().replace(/\b[A-Z][a-z]+\b/g,word=>word.toLowerCase());
+  }
+  function cleanBuildPhrase(value) {
+    return typeof value==='string'?value.trim().replace(/^I like to build\s+/i,'').replace(/[.\s]+$/,'').trim():'';
+  }
+  function uniqueBuildPhrases(values) {
+    const entries=new Map();
+    for(const value of values){const text=cleanBuildPhrase(value);if(text&&!entries.has(text.toLowerCase()))entries.set(text.toLowerCase(),text);}
+    return [...entries.values()];
+  }
+  function automaticBuildPhrases(data) {
+    return uniqueBuildPhrases(['things',...(data.projects||[]).filter(project=>isProjectPublic(project)&&projectPlacement(project)==='main'&&project.showInGallery!==false&&project.showBuildPhrase!==false&&(projectGallery(project)!=='professional'||professionalVisible(data))).map(project=>String(project.buildPhrase||'').trim()||defaultBuildPhrase(project))]);
+  }
+  function homeBuildPhrases(data) {
+    const configured=data.website?.home?.buildPhrases;
+    const phrases=Array.isArray(configured)?uniqueBuildPhrases(configured):automaticBuildPhrases(data);
+    return phrases.length?phrases:['things'];
+  }
   function publishSnapshot(data) {
     const snapshot=clone(data);
     snapshot.projects=snapshot.projects.filter(isProjectPublic);
@@ -398,5 +418,5 @@
     for(const info of pages(data)){const used=new Set();for(const section of sections(data,info.key)){if(!types[section.type])throw new Error('Unknown section type on '+info.title);if(used.has(section.id))throw new Error('Duplicate section on '+info.title);used.add(section.id);}}
     return true;
   }
-  root.PortfolioModel={clone,id,types,makeCarouselItem,balancedRows,numeric,upgrade,pageInfo,pages,container,defaults,sections,makeSection,photoSource,layoutOptions,layoutType,layoutPlan,changeLayout,projectPlacement,projectGallery,professionalPage,professionalURL,professionalVisible,isProjectPublic,publishSnapshot,galleryProjects,projectEntries,reorderProjects,futureMediaSections,addMediaCards,removeMediaCard,ensureFutureGallery,setProjectPlacement,setProjectPublication,mediaPaths,deleteSection,duplicateSection,reorder,validate};
+  root.PortfolioModel={clone,id,types,makeCarouselItem,balancedRows,numeric,upgrade,pageInfo,pages,container,defaults,sections,makeSection,photoSource,layoutOptions,layoutType,layoutPlan,changeLayout,projectPlacement,projectGallery,professionalPage,professionalURL,professionalVisible,isProjectPublic,defaultBuildPhrase,cleanBuildPhrase,automaticBuildPhrases,homeBuildPhrases,publishSnapshot,galleryProjects,projectEntries,reorderProjects,futureMediaSections,addMediaCards,removeMediaCard,ensureFutureGallery,setProjectPlacement,setProjectPublication,mediaPaths,deleteSection,duplicateSection,reorder,validate};
 })(typeof window==='undefined'?globalThis:window);

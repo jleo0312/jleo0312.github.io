@@ -126,3 +126,19 @@
 .project-draft-notice{padding:9px 12px;border:1px solid #e4d2a2;border-radius:7px;background:#fff8e8;color:#725a25;font-size:12px}
 .project-draft-notice[hidden]{display:none}
 #open-page[aria-disabled=true]{color:#7d7258;cursor:default;pointer-events:none}
+
+/* Homepage scrolling phrases use the same reorder interaction as Projects. */
+#manage-build-phrases{margin-bottom:10px}
+#build-phrase-dialog{width:min(760px,calc(100vw - 32px));max-width:760px}
+.build-phrase-preview{display:grid;gap:6px;padding:18px;border:1px solid var(--line);border-radius:10px;background:#f7f8fa;overflow-wrap:anywhere}
+.build-phrase-preview>span{font-size:12px;color:#6d7480}
+.build-phrase-preview>strong{font-size:clamp(22px,4vw,32px);line-height:1.18;letter-spacing:-.035em;color:#25272b}
+#build-phrase-list{display:grid;gap:10px;margin:16px 0}
+#build-phrase-dialog .build-phrase-row{grid-template-columns:28px minmax(0,1fr) auto;gap:12px;padding:12px}
+#build-phrase-dialog .build-phrase-row .field{grid-column:auto;min-width:0;margin:0}
+#build-phrase-dialog .build-phrase-row .field input{width:100%;min-width:0}
+#build-phrase-dialog .build-phrase-row .project-drag-handle{align-self:center;grid-column:1;grid-row:1}
+.build-phrase-actions,.build-phrase-footer{display:flex;flex-wrap:wrap;gap:8px}
+.build-phrase-footer{justify-content:flex-end}
+.build-phrase-error{color:#a22626;font-size:13px;margin:8px 0}.build-phrase-error:empty{display:none}
+@media(max-width:450px){#build-phrase-dialog .build-phrase-row{gap:6px;padding:8px;grid-template-columns:24px minmax(0,1fr) auto}#build-phrase-dialog .build-phrase-row button[data-remove-phrase]{font-size:12px;padding:7px 8px}}

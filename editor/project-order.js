@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-function mount({list,dialog,announce,onMove}){
+function mount({list,dialog,announce,onMove,itemLabel='project'}){
  let drag=null,frame=0;
  const rows=()=>[...list.querySelectorAll('[data-project-id]')];
  const say=message=>{announce.textContent=message;};
@@ -46,9 +46,9 @@ function mount({list,dialog,announce,onMove}){
   event.preventDefault();
   if(!drag.active){
    drag.active=true;drag.handle.setAttribute('aria-pressed','true');drag.row.classList.add('is-project-dragging');dialog.classList.add('is-project-sorting');
-   const ghost=drag.row.cloneNode(true);ghost.className='project-placement-row project-drag-ghost';ghost.removeAttribute('data-project-id');ghost.setAttribute('aria-hidden','true');ghost.inert=true;
+   const ghost=drag.row.cloneNode(true);ghost.classList.remove('is-project-dragging','project-drop-before','project-drop-after');ghost.classList.add('project-drag-ghost');ghost.removeAttribute('data-project-id');ghost.setAttribute('aria-hidden','true');ghost.inert=true;
    ghost.style.width=drag.width+'px';ghost.style.left=drag.left+'px';dialog.append(ghost);drag.ghost=ghost;
-   say('Moving project. Release to drop, or press Escape to cancel.');frame=requestAnimationFrame(scroll);
+   say('Moving '+itemLabel+'. Release to drop, or press Escape to cancel.');frame=requestAnimationFrame(scroll);
   }
   drag.ghost.style.top=(event.clientY-drag.offsetY)+'px';targetAt(event.clientY);
  });
@@ -68,7 +68,7 @@ function mount({list,dialog,announce,onMove}){
    cancel();const index=all.indexOf(row);
    drag={id:row.dataset.projectId,row,handle,keyboard:true,active:true,index,beforeId:all[index+1]?.dataset.projectId||null};
    handle.setAttribute('aria-pressed','true');row.classList.add('is-project-dragging');indicate();
-   say('Picked up project '+(index+1)+' of '+all.length+'. Use Up and Down, then Space to drop. Escape cancels.');
+   say('Picked up '+itemLabel+' '+(index+1)+' of '+all.length+'. Use Up and Down, then Space to drop. Escape cancels.');
   }else if(drag?.keyboard&&['ArrowUp','ArrowDown','Home','End'].includes(event.key)){
    event.preventDefault();const others=all.filter(value=>value!==drag.row);
    drag.index=event.key==='Home'?0:event.key==='End'?others.length:Math.max(0,Math.min(others.length,drag.index+(event.key==='ArrowUp'?-1:1)));

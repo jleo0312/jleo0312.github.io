@@ -520,23 +520,18 @@ function defaultBuildPhrase(project) {
 
 function bindBuildWords(data) {
   const line = app.querySelector('.hero-copy [data-object-path="website.home.subheadline"]');
-  if (!line || !/^I like to build things\.?$/i.test(line.textContent.trim()) || !line.animate) return;
-  const endings = new Map([['things', 'things']]);
-  for (const project of data.projects) {
-    if (!Model.isProjectPublic(project) || Model.projectPlacement(project) !== 'main' ||
-        project.showInGallery === false || project.showBuildPhrase === false ||
-        (Model.projectGallery(project) === 'professional' && !Model.professionalVisible(data))) continue;
-    const text = (String(project.buildPhrase || '').trim() || defaultBuildPhrase(project))
-      .replace(/^I like to build\s+/i, '').replace(/[.\s]+$/, '');
-    if (text && !endings.has(text.toLowerCase())) endings.set(text.toLowerCase(), text);
+  if (!line || !/^I like to build things\.?$/i.test(line.textContent.trim())) return;
+  const endings = Model.homeBuildPhrases(data);
+  if (endings.length === 1 || !line.animate) {
+    line.textContent = 'I like to build ' + endings[0] + '.';
+    return;
   }
-  if (endings.size < 2) return;
   const heading = line.closest('h1');
-  heading.setAttribute('aria-label', [settings.home.headline, line.textContent].filter(Boolean).join(' '));
+  heading?.setAttribute('aria-label', [settings.home.headline, 'I like to build ' + endings[0] + '.'].filter(Boolean).join(' '));
   const slot = document.createElement('span');
   slot.className = 'build-words';
   slot.setAttribute('aria-hidden', 'true');
-  const words = Array.from(endings.values(), (text, index) => {
+  const words = endings.map((text, index) => {
     const item = document.createElement('span');
     item.textContent = text + '.';
     item.setAttribute('aria-hidden', String(index !== 0));
