@@ -54,9 +54,14 @@
       letter-spacing: -.045em;
     }
     .build-words > span[aria-hidden="true"] { visibility: hidden; }
+    @media (max-width: 650px) {
+      .build-words { line-height: inherit; }
+      .build-words > span { align-self: start; }
+      .hero-with-photo .intro-bottom.hero-actions { margin-top: 24px; }
+    }
   </style>
   <script src="/builder-model.js?v=navigation-visibility-20261022-1" defer></script>
-  <script src="/page-layout.js?v=navigation-visibility-20261022-1" defer></script><script src="/app.js?v=build-words-20261216" defer></script>
+  <script src="/page-layout.js?v=navigation-visibility-20261022-1" defer></script><script src="/app.js?v=build-words-20261218" defer></script>
 </head>
 <body>
   <a class="skip" href="#app">Skip to content</a>
