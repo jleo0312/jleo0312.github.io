@@ -1974,6 +1974,35 @@
           "visible": true
         }
       ]
+    },
+    {
+      "title": "2'x4' Carbon Fiber Panel",
+      "slug": "2-x4-carbon-fiber-panel",
+      "publicationStatus": "public",
+      "showInGallery": true,
+      "gallerySection": "main",
+      "projectGallery": "professional",
+      "featuredOnHomepage": false,
+      "photos": [],
+      "sections": [
+        {
+          "id": "original-projectIntro",
+          "type": "projectIntro",
+          "visible": true
+        },
+        {
+          "id": "original-projectVideo",
+          "type": "projectVideo",
+          "visible": true
+        },
+        {
+          "id": "original-projectEnd",
+          "type": "projectEnd",
+          "visible": true
+        }
+      ],
+      "useSections": true,
+      "description": "I guided the Crimson Robotics team in the process of infusing a 2' by 4' panel, 3mm thick. They used this to create panels for their bots that are highly stiff and lightweight."
     }
   ],
   "website": {
