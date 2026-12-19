@@ -2019,9 +2019,9 @@
     },
     "navigation": {
       "about": "About me",
-      "gallery": "Gallery\n",
+      "gallery": "Personal projects",
       "skip": "Skip to content",
-      "professional": "Professional"
+      "professional": "Professional projects"
     },
     "project": {
       "back": "← All projects",
@@ -2051,7 +2051,7 @@
       "retry": "Please refresh to try again."
     },
     "professional": {
-      "show": false
+      "show": true
     }
   },
   "heroPhoto": "/media/2026-06-08_16-31-42_173.jpeg",
@@ -2338,5 +2338,6 @@
     }
   ],
   "professionalGalleryVersion": 1,
-  "navigationBubblesVersion": 1
+  "navigationBubblesVersion": 1,
+  "professionalSectionVersion": 1
 }

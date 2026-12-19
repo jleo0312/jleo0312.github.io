@@ -38,6 +38,12 @@
     if(data.navigationBubblesVersion!==1){
       data.website.navigation||={};data.website.navigation.gallery='Personal';data.website.navigation.professional='Professional';data.navigationBubblesVersion=1;
     }
+    if(data.professionalSectionVersion!==1){
+      data.website.navigation||={};
+      Object.assign(data.website.navigation,{gallery:'Personal projects',professional:'Professional projects'});
+      data.website.professional.show=true;
+      data.professionalSectionVersion=1;
+    }
     return data;
   }
   function professionalVisible(data){return data.website?.professional?.show===true;}
@@ -45,7 +51,7 @@
   function professionalPage(data){return (data.pages||[]).find(page=>page.projectGallery==='professional');}
   function professionalURL(data){return '/?page='+encodeURIComponent(professionalPage(data)?.slug||'professional-projects');}
   function ensureProfessionalGallery(data){
-    if(data.professionalGalleryVersion===1)return;
+    if(data.professionalGalleryVersion===1&&professionalPage(data))return;
     data.pages||=[];
     if(!professionalPage(data)){
       let slug='professional-projects',suffix=2;while(data.pages.some(page=>page.slug===slug))slug='professional-projects-'+suffix++;
@@ -62,7 +68,7 @@
     data.professionalGalleryVersion=1;
   }
   function pageInfo(data,key) {
-    if (['home','about','gallery'].includes(key)) return {key,kind:key,title:{home:'Homepage',about:'About page',gallery:'Personal gallery'}[key],url:key==='home'?'/' : key==='gallery'?'/?view=gallery':'/?page=about'};
+    if (['home','about','gallery'].includes(key)) return {key,kind:key,title:{home:'Homepage',about:'About page',gallery:'Personal projects'}[key],url:key==='home'?'/' : key==='gallery'?'/?view=gallery':'/?page=about'};
     if (key.startsWith('project:')) { let slug=key.slice(8);for(let i=0;i<8&&data.projectAliases?.[slug];i++)slug=data.projectAliases[slug];const project=data.projects.find(p=>p.slug===slug); if(project)return {key:'project:'+project.slug,kind:'project',title:project.title,project,url:'/?project='+encodeURIComponent(project.slug)}; }
     if (key.startsWith('page:')) { const page=(data.pages||[]).find(p=>p.slug===key.slice(5));if(page)return {key,kind:'page',title:page.title,page,url:'/?page='+encodeURIComponent(page.slug)}; }
     return null;
@@ -253,8 +259,9 @@
     }
     return result;
   }
-  function projectEntries(data) {
-    return [...data.projects.map(project=>({id:'project:'+project.slug,kind:'project',title:project.title,slug:project.slug,placement:projectPlacement(project),publication:isProjectPublic(project)?'public':'draft',gallery:projectGallery(project),visible:project.showInGallery!==false,thumbnail:project.thumbnail||data.videoPosters?.[project.previewVideo]||data.videoPosters?.[project.thumbnailStyle?.previewVideo]||'',project})),...legacyProjectEntries(data).map(entry=>({...entry,publication:'public'}))];
+  function projectEntries(data,gallery=null) {
+    const entries=[...data.projects.map(project=>({id:'project:'+project.slug,kind:'project',title:project.title,slug:project.slug,placement:projectPlacement(project),publication:isProjectPublic(project)?'public':'draft',gallery:projectGallery(project),visible:project.showInGallery!==false,thumbnail:project.thumbnail||data.videoPosters?.[project.previewVideo]||data.videoPosters?.[project.thumbnailStyle?.previewVideo]||'',project})),...legacyProjectEntries(data).map(entry=>({...entry,gallery:'personal',publication:'public'}))];
+    return gallery===null?entries:entries.filter(entry=>entry.gallery===gallery);
   }
   const mediaIdentity=value=>String(value||'').replace(/^https?:\/\/jleo0312\.github\.io/i,'').split(/[?#]/)[0];
   const projectTitle=value=>String(value||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -318,10 +325,13 @@
       if(project.thumbnailStyle?.caption&&projectTitle(project.thumbnailStyle.caption)===projectTitle(project.title)){delete project.thumbnailStyle.caption;project.thumbnailStyle.showCaption=false;}
     }
   }
-  function reorderProjects(data,entryId,beforeId=null) {
-    const entries=projectEntries(data),order=entries.map(entry=>entry.id),from=order.indexOf(entryId);
-    if(from<0||beforeId===entryId||beforeId!==null&&!order.includes(beforeId))return null;
-    order.splice(from,1);order.splice(beforeId===null?order.length:order.indexOf(beforeId),0,entryId);
+  function reorderProjects(data,entryId,beforeId=null,gallery=null) {
+    const entries=projectEntries(data),scoped=gallery===null?entries:entries.filter(entry=>entry.gallery===gallery);
+    const scopedOrder=scoped.map(entry=>entry.id),from=scopedOrder.indexOf(entryId);
+    if(from<0||beforeId===entryId||beforeId!==null&&!scopedOrder.includes(beforeId))return null;
+    scopedOrder.splice(from,1);scopedOrder.splice(beforeId===null?scopedOrder.length:scopedOrder.indexOf(beforeId),0,entryId);
+    // Keep the other gallery's positions and order unchanged.
+    let next=0;const order=entries.map(entry=>gallery===null||entry.gallery===gallery?scopedOrder[next++]:entry.id);
     if(order.every((value,index)=>value===entries[index].id))return null;
     const projects=new Map(entries.filter(entry=>entry.project).map(entry=>[entry.id,entry.project]));
     const legacy=entries.filter(entry=>!entry.project);

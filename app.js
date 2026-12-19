@@ -10,12 +10,12 @@ const DEFAULT_SETTINGS = {
   },
   "navigation": {
     "about": "About me",
-    "gallery": "Personal",
-    "professional": "Professional",
+    "gallery": "Personal projects",
+    "professional": "Professional projects",
     "skip": "Skip to content"
   },
   "professional": {
-    "show": false
+    "show": true
   },
   "home": {
     "eyebrow": "MECHANICAL ENGINEERING · WASHINGTON STATE UNIVERSITY",
@@ -709,7 +709,16 @@ function renderSection(section,ctx,index) {
     case 'hobbies':html=renderHobbies(data);break;
     case 'highlights':html=renderCarousel(data);break;
     case 'galleryIntro':html=`<div class="wrap gallery-intro">${textElement('p','eyebrow',gallerySettings.eyebrow)}${textElement('h1','',gallerySettings.headline)}${textElement('p','page-subtitle',gallerySettings.subtitle)}</div>`;break;
-    case 'galleryGrid': {const projects=galleryProjects(data,section.projectSection==='future'?'future':'main',gallery);if(!projects.length&&!editorPreview)return '';html=`<section class="wrap gallery-list" data-project-section="${section.projectSection==='future'?'future':'main'}"><div class="project-grid">${projects.map(card).join('')}</div></section>`;break;}
+    case 'galleryGrid': {
+      const placement=section.projectSection==='future'?'future':'main',projects=galleryProjects(data,placement,gallery);
+      if(!projects.length){
+        if(gallery==='professional'&&placement==='main'&&!galleryProjects(data,'future','professional').length){
+          html=`<section class="wrap gallery-list" data-project-section="main"><p class="gallery-empty">${editorPreview?'Add professional projects using the Professional projects menu.':'No professional projects have been published yet.'}</p></section>`;break;
+        }
+        if(!editorPreview)return '';
+      }
+      html=`<section class="wrap gallery-list" data-project-section="${placement}"><div class="project-grid">${projects.map(card).join('')}</div></section>`;break;
+    }
     case 'projectIntro':if(project)html=projectIntro(project,data);break;
     case 'projectVideo':if(project)html=projectVideo(project,data);break;
     case 'projectPhoto': {const photo=Model.photoSource(data,info.key,section);if(photo)html=renderPhotoText(section,ctx,`projects.${data.projects.indexOf(project)}.photos.${project.photos.indexOf(photo)}.imageStyle`,photo);break;}
