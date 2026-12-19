@@ -552,7 +552,13 @@ function bindBuildWords(data) {
     if (!width || width === lastWidth) return;
     lastWidth = width;
     for (const word of words) word.style.cssText = 'font-size:1em;white-space:nowrap';
-    const sizes = words.map(word => Math.max(.72, Math.min(1, width / word.scrollWidth)));
+    // A wrapped hidden phrase increases the shared row height for every word.
+    const mobile = window.matchMedia('(max-width: 650px)').matches;
+    const sizes = words.map(word => {
+      const measured = word.scrollWidth;
+      if (measured <= width) return 1;
+      return mobile ? Math.max(.5, (width - 4) / measured) : Math.max(.72, width / measured);
+    });
     words.forEach((word, i) => { word.style.cssText = 'font-size:' + sizes[i] + 'em'; });
   };
   fit();
