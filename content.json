@@ -476,7 +476,7 @@
           "visible": true,
           "image": "",
           "heading": "",
-          "text": "",
+          "text": "At the Frank Innovation Zone, we have a CNC mill. I got trained and used it to square up an ingot.",
           "caption": "",
           "showCaption": true,
           "imagePosition": "left",
@@ -484,7 +484,7 @@
           "textWidth": 44,
           "imageStyle": {
             "enabled": true,
-            "previewVideo": "/media/mxsdo7gq-bdfx0-microsoftteams-video.mp4",
+            "previewVideo": "/media/mxu2k4tl-h4dxc-microsoftteams-video.mp4",
             "previewBehavior": "controls"
           },
           "elements": [
@@ -494,6 +494,33 @@
               "y": 0,
               "width": 36.076422873607676,
               "height": 734.4000244140625
+            }
+          ]
+        },
+        {
+          "id": "section-e486889c-8202-43ca-86e2-1499a43d9e1e",
+          "type": "photoText",
+          "visible": true,
+          "image": "",
+          "heading": "",
+          "text": "This is the machined ingot. I love the fact that I turned literal trash into usable material for future engineering projects.\n\nObviously, this is a pretty small piece of stock. I plan on casting a bigger piece (roughly 12\"x8\"x4\") and machining it.",
+          "caption": "",
+          "showCaption": true,
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44,
+          "imageStyle": {
+            "enabled": true,
+            "previewVideo": "/media/mxsdnwbo-4aez5-microsoftteams-video.mp4",
+            "previewBehavior": "controls"
+          },
+          "elements": [
+            {
+              "id": "image:projects/homemade-billet-aluminum-stock/sections/section-e486889c-8202-43ca-86e2-1499a43d9e1e/imageStyle",
+              "x": 8.67530287288688,
+              "y": 0,
+              "width": 35.93970522524671,
+              "height": 734.3720092773438
             }
           ]
         },
@@ -515,7 +542,28 @@
       "thumbnailStyle": {
         "enabled": true,
         "fit": "cover"
-      }
+      },
+      "mediaLibraryHidden": [],
+      "mediaLibrary": [
+        {
+          "id": "section-e21b1e6c-c6b4-409e-9f73-6e5e18b503fa",
+          "src": "/media/mxsdo7gq-bdfx0-microsoftteams-video.mp4",
+          "name": "mxsdo7gq-bdfx0-microsoftteams-video.mp4",
+          "type": "video"
+        },
+        {
+          "id": "section-5b9cbc86-a136-459b-868b-3ea84b601a0b",
+          "src": "/media/mxsdnwbo-4aez5-microsoftteams-video.mp4",
+          "name": "mxsdnwbo-4aez5-microsoftteams-video.mp4",
+          "type": "video"
+        },
+        {
+          "id": "section-197e0d0e-d6bc-4832-8fea-4fc33a351bca",
+          "src": "/media/mxu1b99b-3bo56-machined-ingot.mp4",
+          "name": "mxu1b99b-3bo56-machined-ingot.mp4",
+          "type": "video"
+        }
+      ]
     },
     {
       "title": "1989 Toyota Pickup",
@@ -2208,7 +2256,8 @@
     "/media/mvcmjj80-x9yzm-3-piece-assembly.mp4": "/media/mvcmjj80-x9yzm-3-piece-assembly.mp4-first-frame.jpg",
     "/media/mxsdnwbo-4aez5-microsoftteams-video.mp4": "/media/mxsdnwbo-4aez5-microsoftteams-video.mp4-first-frame.jpg",
     "/media/mxsdo7gq-bdfx0-microsoftteams-video.mp4": "/media/mxsdo7gq-bdfx0-microsoftteams-video.mp4-first-frame.jpg",
-    "/media/mxu1b99b-3bo56-machined-ingot.mp4": "/media/mxu1b99b-3bo56-machined-ingot.mp4-first-frame.jpg"
+    "/media/mxu1b99b-3bo56-machined-ingot.mp4": "/media/mxu1b99b-3bo56-machined-ingot.mp4-first-frame.jpg",
+    "/media/mxu2k4tl-h4dxc-microsoftteams-video.mp4": "/media/mxu2k4tl-h4dxc-microsoftteams-video.mp4-first-frame.jpg"
   },
   "projectAliases": {
     "3-piece-compression-mold-2": "3-piece-compression-mold",
