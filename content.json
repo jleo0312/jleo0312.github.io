@@ -1947,7 +1947,17 @@
       "highlightsTitle": "Things I’ve been working on",
       "galleryLink": "View gallery ↗",
       "professionalButton": "My professional projects ↗",
-      "professionalButtonLink": "/?page=professional-projects"
+      "professionalButtonLink": "/?page=professional-projects",
+      "buildPhrases": [
+        "things",
+        "Toyota trucks",
+        "mini drones",
+        "waste oil furnaces",
+        "carbon fiber coasters",
+        "homemade aluminum stock",
+        "camera mounts",
+        "pencil cases"
+      ]
     },
     "identity": {
       "brand": "Josh Leonard\njoshua.ray.leonard2007@gmail.com",
