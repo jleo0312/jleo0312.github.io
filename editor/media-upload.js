@@ -60,5 +60,22 @@ async function prepare(file,{video=false,onStatus=()=>{}}={}){
  checkSize(file);
  await validateImage(file);return {file,converted:heic};
 }
-window.PortfolioMediaUpload={prepare,checkSize};
+// Take the actual image bytes supplied by a user-initiated paste, not HTML or an image URL.
+function clipboardPhoto(clipboard){
+ if(!clipboard)return null;
+ const formats={'image/png':'png','image/x-png':'png','image/jpeg':'jpg','image/jpg':'jpg','image/pjpeg':'jpg','image/webp':'webp','image/gif':'gif','image/svg+xml':'svg','image/heic':'heic','image/heif':'heif','image/heic-sequence':'heic','image/heif-sequence':'heif'};
+ const types={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml',heic:'image/heic',heif:'image/heif'};
+ const files=[];
+ for(const item of Array.from(clipboard.items||[])){if(item.kind!=='file')continue;try{const file=item.getAsFile();if(file)files.push(file);}catch{}}
+ files.push(...Array.from(clipboard.files||[]));
+ for(const file of files){
+  if(!file?.size)continue;
+  const mime=(file.type||'').toLowerCase(),ext=formats[mime]||(!mime||mime==='application/octet-stream'?file.name?.match(/\.([a-z]+)$/i)?.[1].toLowerCase():'');
+  if(!Object.hasOwn(types,ext))continue;
+  const suffix=ext==='jpeg'?'jpg':ext;
+  return new File([file],'pasted-photo.'+suffix,{type:types[ext],lastModified:Date.now()});
+ }
+ return null;
+}
+window.PortfolioMediaUpload={prepare,checkSize,clipboardPhoto};
 })();

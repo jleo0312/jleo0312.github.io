@@ -160,7 +160,7 @@ function keepMedia(owner,src,name=''){
 function syncPanelButtons(){const open=document.body.classList.contains('details-open');$('#site-settings').setAttribute('aria-pressed',String(open&&mode==='site'));$('#site-settings').setAttribute('aria-expanded',String(open&&mode==='site'));}
 function mediaPanel(open){
  mediaOpen=!!open;document.body.classList.toggle('media-open',mediaOpen);$('#media-toggle').setAttribute('aria-pressed',String(mediaOpen));$('#media-toggle').setAttribute('aria-expanded',String(mediaOpen));$('#media-sidebar').hidden=!mediaOpen;
- $('.preview-hint').textContent=mediaOpen?'Drag media from the panel into a box, or drag it back to the panel. Close Media to move boxes on the page.':'Click a box or photo to select it. Drag to move. Use handles to resize. Double-click text to type.';
+ $('.preview-hint').textContent=mediaOpen?'Drag media from the panel into a box, or drag it back to the panel. Close Media to move boxes on the page.':'Click a photo box and paste (Ctrl+V / ⌘V). Drag to move. Use handles to resize. Double-click text to type.';
  if(mediaOpen){details(false);mediaTray.render();}fitPreview();
  if(ready)$('#preview').contentWindow.postMessage({portfolioEditor:true,action:'media-mode',open:mediaOpen},location.origin);
 }
@@ -354,18 +354,40 @@ $('#history-list').addEventListener('click',event=>{
 function zip(files){const table=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});const crc=bytes=>{let n=0xffffffff;for(const b of bytes)n=table[(n^b)&255]^(n>>>8);return(n^0xffffffff)>>>0;};let offset=0;const local=[],central=[];for(const file of files){const name=new TextEncoder().encode(file.name),bytes=file.bytes,checksum=crc(bytes),header=new Uint8Array(30+name.length),v=new DataView(header.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,checksum,true);v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,name.length,true);header.set(name,30);local.push(header,bytes);const entry=new Uint8Array(46+name.length),c=new DataView(entry.buffer);c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint32(16,checksum,true);c.setUint32(20,bytes.length,true);c.setUint32(24,bytes.length,true);c.setUint16(28,name.length,true);c.setUint32(42,offset,true);entry.set(name,46);central.push(entry);offset+=header.length+bytes.length;}const size=central.reduce((n,b)=>n+b.length,0),end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,size,true);v.setUint32(16,offset,true);return new Blob([...local,...central,end],{type:'application/zip'});}
 function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);}
 async function download(){try{const missingMedia=new Map(missingIn().map(path=>[path,'This file was not available in the saved draft.']));const files=[{name:'content.json',bytes:new TextEncoder().encode(JSON.stringify(data,null,2)+'\n')}];for(const [path,item]of usedAssets()){try{files.push({name:path.slice(1),bytes:new Uint8Array(await item.blob.arrayBuffer())});missingMedia.delete(path);}catch(error){missingMedia.set(path,error?.message||String(error));}}if(missingMedia.size)files.push({name:"RECOVERY.txt",bytes:new TextEncoder().encode("Some local media files could not be read. The included content.json retains the editor content and media references. Locate and reselect these files before publishing to avoid broken media.\n\n"+[...missingMedia].map(([path,error])=>path+": "+error).join("\n")+"\n")});files.push({name:'UPLOAD.txt',bytes:new TextEncoder().encode('This editor backup includes all projects, including Draft projects, and new uploaded media. Restore content.json with Page settings > Import content backup in the portfolio editor. Use the editor Publish button to upload Public projects and their media; Draft projects are skipped. Manually uploading this backup to GitHub would also upload its Draft projects.\n')});downloadBlob(zip(files),'portfolio-content-changes.zip');status(missingMedia.size?"Partial backup downloaded. "+missingMedia.size+" media file(s) could not be read. See RECOVERY.txt before publishing.":"Downloaded an editor backup, including Draft projects and new media. Publish updates Public projects only.");}catch(e){status(e.message);}}
-async function upload(file){
+async function upload(file,options=null){
  if(!file)return;
- const target=pendingUpload,motionPath=pendingMotionPath,motion=pendingMotion,video=/\.(video|previewVideo)$/.test(target)||get(target.replace(/\.src$/,'.type'))==='video';pendingMotionPath='';pendingMotion='';
+ const target=options?.target??pendingUpload,motionPath=options?'':pendingMotionPath,motion=options?'':pendingMotion,video=!options?.photoPaste&&(/\.(video|previewVideo)$/.test(target)||get(target.replace(/\.src$/,'.type'))==='video');
+ if(!options){pendingMotionPath='';pendingMotion='';}
+ if(options?.photoPaste)status('Pasting photo…');
  try{
   const result=await window.PortfolioMediaUpload.prepare(file,{video,onStatus:status});file=result.file;
   const name=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,'-'),path='/media/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)+'-'+name;
-  const stableSingleMedia=new Blob([await file.arrayBuffer()],{type:file.type});assets.set(path,{blob:stableSingleMedia,url:URL.createObjectURL(stableSingleMedia)});const posterPath=path+'-first-frame.jpg';if(result.poster)assets.set(posterPath,{blob:result.poster,url:URL.createObjectURL(result.poster)});
+  const stableSingleMedia=new Blob([await file.arrayBuffer()],{type:file.type});
+  if(options?.guard&&!options.guard()){status('The draft changed while pasting. Select the photo box and paste again. Existing media is unchanged.');return;}
+  assets.set(path,{blob:stableSingleMedia,url:URL.createObjectURL(stableSingleMedia)});const posterPath=path+'-first-frame.jpg';if(result.poster)assets.set(posterPath,{blob:result.poster,url:URL.createObjectURL(result.poster)});
   mutate(()=>{set(target,path);if(result.poster){data.videoPosters||={};data.videoPosters[path]=posterPath;}if(motionPath)set(motionPath,file.type==='image/gif'||/\.gif$/i.test(file.name)?'loop':motion||'controls');});
   if(result.converted)status('Photo added to draft · HEIC converted to JPEG.');
   else if(result.posterUnavailable)status('Video added to draft. This browser could not create its thumbnail; add a Photo / thumbnail if the first frame looks blank.');
+  else if(options?.photoPaste)status('Photo pasted into draft · not published');
  }catch(e){status(e.message);}
 }
+function pastePhoto(file,path,page){
+ if(!data||!draftReady||saving||page!==key||inlineEditing||objectEditing||resizeEditing||!validMediaSlot(path)||!(file instanceof Blob)||!file.type.startsWith('image/'))return false;
+ const item=$('#preview').contentWindow.PortfolioObjects.current.images.get(path);
+ if(item.preview)return false;
+ const target=M.mediaPaths(data,item.basePath||path).imageSrcPath;
+ if(!target)return false;
+ // A video-only source must not be replaced with image bytes; its thumbnail is a separate field.
+ if(target.endsWith('.src')&&get(target.replace(/\.src$/,'.type'))==='video'){status('Select a photo box to paste an image.');return true;}
+ const sourceData=data,version=draftVersion;
+ upload(file,{target,photoPaste:true,guard:()=>data===sourceData&&draftVersion===version&&key===page&&!saving&&!inlineEditing&&!objectEditing&&!resizeEditing});
+ return true;
+}
+document.addEventListener('paste',event=>{
+ if(!imagePath||document.querySelector('dialog[open]')||event.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"]'))return;
+ const file=window.PortfolioMediaUpload.clipboardPhoto(event.clipboardData);
+ if(file&&pastePhoto(file,imagePath,key))event.preventDefault();
+});
 async function mediaLibrary(path,type='image'){mediaTarget=path;$('#media-dialog').showModal();const found=new Set(),video=src=>/\.(mp4|webm|mov|m4v|ogv)(?:[?#].*)?$/i.test(src),matches=src=>type==='video'?video(src)||/\.gif(?:[?#].*)?$/i.test(src):!video(src);function walk(value){if(typeof value==='string'&&/\.(png|jpe?g|webp|gif|svg|ico|mp4|webm|mov|m4v|ogv)(?:[?#].*)?$/i.test(value))found.add(value);else if(value&&typeof value==='object')Object.values(value).forEach(walk);}walk(data);for(const path of assets.keys())found.add(path);function draw(){$('#media-grid').innerHTML=[...found].filter(matches).map(src=>`<button data-choose-media="${escape(src)}">${video(src)?'▶ Video':`<img src="${escape(url(src))}" alt="">`}${escape(src.split('/').pop())}</button>`).join('')||'<p>No matching media found. Upload a file instead.</p>';}
  draw();try{const tree=await request('/git/trees/main?recursive=1',{auth:token});for(const item of tree.tree||[])if(item.type==='blob'&&/\.(png|jpe?g|webp|gif|svg|ico|mp4|webm|mov)$/i.test(item.path))found.add('/'+item.path);draw();}catch{/* Content already referenced by the portfolio is still available. */}}
 
@@ -625,6 +647,7 @@ window.addEventListener('message',event=>{
  }
  if(msg.action==='resize-end'){resizeEditing=false;if(resizeChanged)mark();resizeChanged=false;inspector();}
  if(msg.action==='canvas-command')canvasCommand(msg);
+ if(msg.action==='paste-photo'&&typeof msg.imagePath==='string')pastePhoto(msg.file,msg.imagePath,msg.key);
  if(msg.action==='replace-file'&&msg.file&&typeof msg.path==='string'){pendingUpload=msg.path;pendingMotionPath=typeof msg.motionPath==='string'?msg.motionPath:'';pendingMotion=['controls','loop'].includes(msg.motion)?msg.motion:'';upload(msg.file);}
 });
 $('#preview').addEventListener('load',()=>{if($('#preview').getAttribute('src')!=='about:blank')$('#preview').contentWindow.postMessage({portfolioEditor:true,action:'ping'},location.origin);});
