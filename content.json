@@ -83,14 +83,6 @@
           "text": "Heres a pic of some ingots I cast from cans. \n\nMy first prototype was wood powered. I cut the top off a propane tank, welded in a square tube, and used an air mattress inflator to supply forced air.\n\nWhen the inflator melted, I decided it was time to upgrade."
         },
         {
-          "id": "furnace-siphon-transition",
-          "type": "text",
-          "visible": true,
-          "text": "",
-          "textAlign": "left",
-          "textSize": "normal"
-        },
-        {
           "id": "furnace-first-design-videos",
           "type": "mediaPair",
           "visible": true,
