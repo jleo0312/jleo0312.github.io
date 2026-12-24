@@ -2269,7 +2269,9 @@
         "enabled": true,
         "fit": "cover",
         "aspect": "square",
-        "height": 0
+        "height": 0,
+        "focalX": 49,
+        "focalY": 77
       }
     }
   ],
@@ -2614,7 +2616,14 @@
           },
           "loop": false,
           "muted": false,
-          "elements": []
+          "elements": [
+            {
+              "id": "image:projects/break-me/thumbnailStyle",
+              "x": 0,
+              "y": 0,
+              "width": 100
+            }
+          ]
         },
         {
           "id": "professional-more-projects",
