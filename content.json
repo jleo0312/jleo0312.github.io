@@ -2227,6 +2227,50 @@
           "type": "video"
         }
       ]
+    },
+    {
+      "title": "Break Me!",
+      "slug": "break-me",
+      "publicationStatus": "public",
+      "showInGallery": true,
+      "gallerySection": "main",
+      "projectGallery": "professional",
+      "featuredOnHomepage": false,
+      "photos": [],
+      "sections": [
+        {
+          "id": "original-projectIntro",
+          "type": "projectIntro",
+          "visible": true
+        },
+        {
+          "id": "section-96301aed-c688-4451-8fff-674dc5992603",
+          "type": "photoText",
+          "visible": true,
+          "image": "",
+          "heading": "",
+          "text": "",
+          "caption": "",
+          "showCaption": true,
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44
+        },
+        {
+          "id": "original-projectEnd",
+          "type": "projectEnd",
+          "visible": true
+        }
+      ],
+      "useSections": true,
+      "description": "I wanted something I could hand to someone to show them the capabilities of carbon fiber. I decided on a thin puck saying \"Break Me!\"",
+      "thumbnail": "/media/my1zrxzp-wosru-pasted-photo.png",
+      "thumbnailStyle": {
+        "enabled": true,
+        "fit": "cover",
+        "aspect": "square",
+        "height": 0
+      }
     }
   ],
   "website": {
