@@ -2145,6 +2145,65 @@
           ]
         },
         {
+          "id": "section-620e076c-be03-46f0-96cb-fe3d0e8fb530",
+          "type": "photoText",
+          "visible": true,
+          "heading": "",
+          "text": "We let it cure for 48 hours, then demolded.",
+          "alt": "",
+          "imageStyle": {
+            "enabled": true,
+            "fit": "cover"
+          },
+          "caption": "",
+          "showCaption": true,
+          "image": "/media/my1zcvnf-9yk3a-pasted-photo.png",
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44,
+          "elements": [
+            {
+              "id": "image:projects/2-x4-carbon-fiber-panel/sections/section-620e076c-be03-46f0-96cb-fe3d0e8fb530/imageStyle",
+              "x": 0,
+              "y": 0,
+              "width": 55.91132300758454,
+              "height": 472.32501220703125
+            }
+          ]
+        },
+        {
+          "id": "section-57400e96-4b20-4b60-aa31-4dfe30e6da40",
+          "type": "mediaPair",
+          "visible": true,
+          "items": [
+            {
+              "id": "section-5193b4f8-6cc2-4974-8eb0-eaf0c58cb450",
+              "type": "image",
+              "src": "/media/my1zdfyy-v406o-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "square",
+                "enabled": true,
+                "height": 0
+              }
+            },
+            {
+              "id": "section-e41a0308-4c55-44aa-8265-7d2f45a79979",
+              "type": "image",
+              "src": "/media/my1zdmj4-utw74-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "square",
+                "enabled": true,
+                "height": 0
+              }
+            }
+          ],
+          "text": "Heres the finished product! We had a perfect infusion, with zero voids or defects. The Crimson Robotics Team was very happy with the results."
+        },
+        {
           "id": "original-projectEnd",
           "type": "projectEnd",
           "visible": true
