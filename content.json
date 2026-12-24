@@ -2012,9 +2012,137 @@
           "visible": true
         },
         {
-          "id": "original-projectVideo",
-          "type": "projectVideo",
-          "visible": true
+          "id": "section-6f335ee7-d7f2-4938-bccb-36c838f37073",
+          "type": "video",
+          "visible": true,
+          "video": "/media/my1z12ns-ll8xf-rotated--1-.mp4",
+          "caption": "",
+          "showCaption": true,
+          "imageStyle": {
+            "enabled": true,
+            "previewBehavior": "controls"
+          },
+          "text": "Heres a cool timelapse of the entire process. In total this infusion took about 3.5-4 hours."
+        },
+        {
+          "id": "section-54cfc9b2-7ae5-4f11-b42d-4c7b6e6d54d5",
+          "visible": true,
+          "heading": "",
+          "text": "First, we cut the plies of carbon fiber and laid them up on a big, glass panel. \n\nThen, we prepared the laminate for infusion by covering it with peel ply, flow media, and vacuum bag.",
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44,
+          "elements": [
+            {
+              "id": "image:projects/2-x4-carbon-fiber-panel/sections/section-54cfc9b2-7ae5-4f11-b42d-4c7b6e6d54d5/items/0/imageStyle",
+              "x": 0,
+              "y": 2.2042614735213495,
+              "width": 48.989713491302716,
+              "height": 567.2374877929688
+            }
+          ],
+          "type": "mediaPair",
+          "items": [
+            {
+              "type": "image",
+              "src": "/media/my1z21h2-dis83-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "caption": "",
+                "showCaption": true,
+                "enabled": true,
+                "fit": "cover"
+              }
+            },
+            {
+              "id": "section-96ffa7a8-0903-438c-baba-4663941bc080",
+              "type": "image",
+              "src": "/media/my1z2a8g-okhsv-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "square"
+              }
+            }
+          ]
+        },
+        {
+          "id": "section-1daa45d7-1f51-47d1-8a6b-3eb3cb21f6de",
+          "type": "photoText",
+          "visible": true,
+          "image": "/media/my1z4nh3-zymx0-pasted-photo.png",
+          "heading": "",
+          "text": "Then, we pulled vacuum. After finding and sealing any leaks. We sustained 28Hg of vacuum over 15 minutes, meaning we were ready for infusion.",
+          "caption": "",
+          "showCaption": true,
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44,
+          "imageStyle": {
+            "enabled": true,
+            "fit": "cover"
+          }
+        },
+        {
+          "id": "section-d597192d-f9a6-4c35-9f66-86c9f3d3a31c",
+          "type": "photoText",
+          "visible": true,
+          "image": "",
+          "heading": "",
+          "text": "Heres a great closeup of the resin being infused into the carbon fiber.",
+          "caption": "",
+          "showCaption": true,
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44,
+          "imageStyle": {
+            "enabled": true,
+            "previewVideo": "/media/my1zbtyi-avvmt-microsoftteams-video.mp4",
+            "previewBehavior": "controls",
+            "fit": "cover"
+          }
+        },
+        {
+          "id": "section-726704e5-08f6-4448-a3e2-293c41efe79c",
+          "visible": true,
+          "heading": "",
+          "text": "Over 20-30 minutes, the entire panel was infused with resin.",
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44,
+          "elements": [
+            {
+              "id": "image:projects/2-x4-carbon-fiber-panel/sections/section-726704e5-08f6-4448-a3e2-293c41efe79c/items/section-c812977d-70ca-4935-ac10-eb18940a4e67/imageStyle",
+              "x": 51.01028650869729,
+              "y": 2.2042612983423866,
+              "width": 48.989713491302716,
+              "height": 746.9999389648438
+            }
+          ],
+          "type": "mediaPair",
+          "items": [
+            {
+              "type": "image",
+              "src": "/media/my1z6k35-sr554-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "caption": "",
+                "showCaption": true,
+                "enabled": true,
+                "fit": "cover"
+              }
+            },
+            {
+              "id": "section-c812977d-70ca-4935-ac10-eb18940a4e67",
+              "type": "image",
+              "src": "/media/my1z6flv-s7m9u-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "square"
+              }
+            }
+          ]
         },
         {
           "id": "original-projectEnd",
@@ -2024,7 +2152,28 @@
       ],
       "useSections": true,
       "description": "I guided the Crimson Robotics team in the process of infusing a 2' by 4' panel, 3mm thick. They used this to create panels for their bots that are highly stiff and lightweight.",
-      "thumbnail": "/media/mxu3vo4c-13jme-image.jpg"
+      "thumbnail": "/media/mxu3vo4c-13jme-image.jpg",
+      "video": "/media/my1z0le7-4ospp-rotated--1-.mp4",
+      "videoStyle": {
+        "enabled": true,
+        "previewBehavior": "controls",
+        "poster": ""
+      },
+      "mediaLibraryHidden": [],
+      "mediaLibrary": [
+        {
+          "id": "section-0f7d739f-45a9-484d-af0a-8ee608e8a8ac",
+          "src": "/media/mxu3vo4c-13jme-image.jpg",
+          "name": "mxu3vo4c-13jme-image.jpg",
+          "type": "image"
+        },
+        {
+          "id": "section-5580ba2d-dce0-4f67-9ea3-55fb47f7a09d",
+          "src": "/media/my1z01ub-ey75d-rotated.mp4",
+          "name": "my1z01ub-ey75d-rotated.mp4",
+          "type": "video"
+        }
+      ]
     }
   ],
   "website": {
@@ -2313,7 +2462,11 @@
     "/media/mxsdo7gq-bdfx0-microsoftteams-video.mp4": "/media/mxsdo7gq-bdfx0-microsoftteams-video.mp4-first-frame.jpg",
     "/media/mxu1b99b-3bo56-machined-ingot.mp4": "/media/mxu1b99b-3bo56-machined-ingot.mp4-first-frame.jpg",
     "/media/mxu2k4tl-h4dxc-microsoftteams-video.mp4": "/media/mxu2k4tl-h4dxc-microsoftteams-video.mp4-first-frame.jpg",
-    "/media/my1xyulg-lx1v5-machined-ingot.mp4": "/media/my1xyulg-lx1v5-machined-ingot.mp4-first-frame.jpg"
+    "/media/my1xyulg-lx1v5-machined-ingot.mp4": "/media/my1xyulg-lx1v5-machined-ingot.mp4-first-frame.jpg",
+    "/media/my1z01ub-ey75d-rotated.mp4": "/media/my1z01ub-ey75d-rotated.mp4-first-frame.jpg",
+    "/media/my1z0le7-4ospp-rotated--1-.mp4": "/media/my1z0le7-4ospp-rotated--1-.mp4-first-frame.jpg",
+    "/media/my1z12ns-ll8xf-rotated--1-.mp4": "/media/my1z12ns-ll8xf-rotated--1-.mp4-first-frame.jpg",
+    "/media/my1zbtyi-avvmt-microsoftteams-video.mp4": "/media/my1zbtyi-avvmt-microsoftteams-video.mp4-first-frame.jpg"
   },
   "projectAliases": {
     "3-piece-compression-mold-2": "3-piece-compression-mold",
