@@ -2110,7 +2110,7 @@
               "x": 51.01028650869729,
               "y": 2.2042612983423866,
               "width": 48.989713491302716,
-              "height": 746.9999389648438
+              "height": 702.1874389648438
             }
           ],
           "type": "mediaPair",
@@ -2123,7 +2123,9 @@
                 "caption": "",
                 "showCaption": true,
                 "enabled": true,
-                "fit": "cover"
+                "fit": "cover",
+                "aspect": "portrait",
+                "height": 0
               }
             },
             {
@@ -2133,7 +2135,9 @@
               "alt": "",
               "imageStyle": {
                 "fit": "cover",
-                "aspect": "square"
+                "aspect": "portrait",
+                "enabled": true,
+                "height": 0
               }
             }
           ]
