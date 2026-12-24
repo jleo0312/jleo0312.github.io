@@ -390,29 +390,48 @@
         },
         {
           "id": "section-545e9a08-443c-4ca6-b1fc-ddacfb8df0c9",
-          "type": "photoText",
           "visible": true,
-          "image": "/media/muuh8xz8-ki2kf-camera-mount-outside.jpg",
           "heading": "",
           "text": "Here's my finished camera mount. It works exactly how I envisioned.\n\nI enjoy using it knowing that I turned an idea into a real thing.",
-          "caption": "",
-          "showCaption": true,
           "imagePosition": "left",
           "imageWidth": 56,
           "textWidth": 44,
           "elements": [
             {
-              "id": "image:projects/camera-mount/sections/section-545e9a08-443c-4ca6-b1fc-ddacfb8df0c9/imageStyle",
-              "x": 8.677685950413224,
-              "y": 0,
-              "width": 42.33241505968779,
-              "height": 654.390625
+              "id": "image:projects/camera-mount/sections/section-545e9a08-443c-4ca6-b1fc-ddacfb8df0c9/items/section-1d7233f7-43f0-4562-9364-83f8ca60d2a9/imageStyle",
+              "x": 51.01028650869729,
+              "y": 2.2042614735213495,
+              "width": 48.989713491302716,
+              "height": 744.5999755859375
             }
           ],
-          "imageStyle": {
-            "enabled": true,
-            "fit": "cover"
-          }
+          "type": "mediaPair",
+          "items": [
+            {
+              "type": "image",
+              "src": "/media/muuh8xz8-ki2kf-camera-mount-outside.jpg",
+              "alt": "",
+              "imageStyle": {
+                "enabled": true,
+                "fit": "cover",
+                "caption": "",
+                "showCaption": true
+              }
+            },
+            {
+              "id": "section-1d7233f7-43f0-4562-9364-83f8ca60d2a9",
+              "type": "image",
+              "src": "",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "square",
+                "enabled": true,
+                "previewVideo": "/media/muu9f707-cm9mr-camera-mount.mov",
+                "previewBehavior": "controls"
+              }
+            }
+          ]
         },
         {
           "id": "section-ee7f7348-8fa3-4332-95fc-29911267360c",
