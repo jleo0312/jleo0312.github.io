@@ -2043,7 +2043,9 @@
                 "caption": "",
                 "showCaption": true,
                 "enabled": true,
-                "fit": "cover"
+                "fit": "cover",
+                "aspect": "square",
+                "height": 0
               }
             },
             {
