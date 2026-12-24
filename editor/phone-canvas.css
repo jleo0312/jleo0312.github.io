@@ -1,0 +1,24 @@
+/* Keep the selected object's tools finger-sized even with a scaled desktop preview. */
+.canvas-toolbar {
+  zoom:var(--phone-zoom);
+  top:auto;bottom:6px;left:6px;right:6px;
+  width:auto;max-width:none;flex-wrap:nowrap;overflow-x:auto;
+  padding:5px;gap:5px;font-size:14px;
+}
+.canvas-toolbar > * {flex:none}
+.canvas-toolbar button,.canvas-toolbar select {min-height:44px;padding:8px 12px}
+.canvas-toolbar select {font-size:16px}
+.canvas-toolbar-note,.canvas-toolbar-label {display:none}
+body.direct-editing-preview {padding-bottom:calc(70px * var(--phone-zoom))}
+@media(max-width:650px){
+  .canvas-toolbar :is([data-canvas-action="drag-object"],.canvas-width,[data-canvas-action="front"],[data-canvas-action="back"],[data-canvas-action="reset-position"]),
+  .canvas-resize,.canvas-move-edge {display:none}
+  body.direct-editing-preview [data-edit-path][contenteditable=false],
+  body.direct-editing-preview [data-canvas-image] :is(img,video) {touch-action:pan-y pinch-zoom}
+}
+/* Put frequent photo actions before removal and positioning actions. */
+.canvas-toolbar [data-canvas-action="replace"],
+.canvas-toolbar [data-canvas-action="crop"] {order:-1}
+.canvas-toolbar [data-canvas-action^="remove-"] {order:1}
+body.direct-editing-preview:has([data-canvas-action="crop"][title="Done cropping"]) .canvas-picked,
+body.direct-editing-preview .canvas-preview-crop {touch-action:none}

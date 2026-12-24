@@ -142,3 +142,49 @@
 .build-phrase-footer{justify-content:flex-end}
 .build-phrase-error{color:#a22626;font-size:13px;margin:8px 0}.build-phrase-error:empty{display:none}
 @media(max-width:450px){#build-phrase-dialog .build-phrase-row{gap:6px;padding:8px;grid-template-columns:24px minmax(0,1fr) auto}#build-phrase-dialog .build-phrase-row button[data-remove-phrase]{font-size:12px;padding:7px 8px}}
+
+/* Touch phones only. Leave narrow desktop windows on the existing layout. */
+@media (max-width:800px) and (pointer:coarse) {
+  body {height:100vh;height:100dvh;display:flex;flex-direction:column}
+  .toolbar {padding:6px 8px;gap:6px;min-height:0;flex:none}
+  .toolbar-actions {display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .toolbar-actions button,#phone-nav button,.workspace button,.status-bar button,dialog button {min-height:44px;font-size:13px;padding:6px}
+  .toolbar-actions #publish {grid-column:4;grid-row:1}
+  .toolbar-actions :is(#open-history,#site-settings,#download) {grid-column:span 2}
+  .toolbar-actions :is(#toggle-details,#media-toggle),body:not(.phone-tools-open) :is(#open-history,#site-settings,#download,.status-bar a,#connection),
+  body:not(.notes-open):not(.phone-tools-open) .editor-brand,.preview-toolbar #preview-size {display:none}
+  .phone-tools-open .editor-brand {display:block}
+  .status-bar {padding:3px 10px;min-height:0;gap:4px 10px;overflow:auto;max-height:18dvh;flex:none}
+  .status-bar #status {overflow-wrap:anywhere}
+  body:not(.phone-tools-open) #draft-status:not([data-error=true]) {display:none}
+  #phone-nav {display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px;background:white;border-bottom:1px solid var(--line)}
+  #phone-nav button {border-color:transparent}
+  #phone-nav button[aria-pressed=true],#phone-tools[aria-expanded=true] {background:#e6f0fc;color:#105da8;border-color:#80addb}
+  body .workspace {display:block;flex:1;min-height:0;height:auto;position:relative;overflow:auto}
+  .workspace>.outline,.workspace>.preview-pane,.details-open .workspace>.inspector,.workspace>.media-sidebar,.workspace>.editor-notepad {
+    height:100%;max-height:none;min-height:0;overflow:auto;padding-bottom:max(16px,env(safe-area-inset-bottom))
+  }
+  body:not([data-panel=pages]) .outline,.notes-open .outline {display:none}
+  body:not([data-panel=preview]) .preview-pane {position:absolute;inset:0;visibility:hidden;pointer-events:none}
+  .workspace>.preview-pane {padding:0 5px;overflow:auto}
+  .preview-toolbar {display:grid;grid-template-columns:1fr auto auto;gap:5px;min-height:54px}
+  .devices button {flex:1;padding:4px}
+  .preview-toolbar #reload-preview,.preview-toolbar #open-page {font-size:0;min-width:42px;text-align:center;line-height:42px;padding:0}
+  #reload-preview::after {content:'↻';font-size:22px;vertical-align:middle}
+  #open-page::after {content:'↗︎';font-size:21px;vertical-align:middle}
+  .preview-hint {font-size:0;margin:0;padding-bottom:5px}
+  .preview-hint::after {content:'Tap text or a photo, then swipe the toolbar for options.';font-size:12px}
+  .project-draft-notice {margin:0;font-size:12px}
+  .workspace :is(input,select,textarea),dialog :is(input,select,textarea) {font-size:16px;max-width:100%}
+  .section-tools {flex-wrap:wrap}
+  .media-tray-items {flex:none;overflow:visible}
+  .media-sidebar-help {font-size:0}
+  .media-sidebar-help::after {content:'Select a photo box in Preview, then tap Use here.';font-size:13px}
+  .media-tray-trash {display:none}
+  dialog {max-width:96vw;max-height:92dvh;padding:14px}
+  @media(max-height:520px){
+    body {height:auto}
+    .workspace>.preview-pane {height:75dvh}
+    .workspace>.outline,.details-open .workspace>.inspector,.workspace>.media-sidebar {height:auto}
+  }
+}
