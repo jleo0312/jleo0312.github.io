@@ -35,7 +35,7 @@
   "homepageGalleryDemo": true,
   "projects": [
     {
-      "title": "Waste Vegetable Oil Powered Furnace",
+      "title": "Waste Oil Powered Furnace",
       "showInGallery": true,
       "featuredOnHomepage": true,
       "homepageOrder": "auto",
@@ -539,7 +539,7 @@
         "enabled": true,
         "previewBehavior": "controls"
       },
-      "previewVideo": "/media/mxu1b99b-3bo56-machined-ingot.mp4",
+      "previewVideo": "/media/my1xyulg-lx1v5-machined-ingot.mp4",
       "thumbnailMotion": "loop",
       "thumbnailStyle": {
         "enabled": true,
@@ -2291,7 +2291,8 @@
     "/media/mxsdnwbo-4aez5-microsoftteams-video.mp4": "/media/mxsdnwbo-4aez5-microsoftteams-video.mp4-first-frame.jpg",
     "/media/mxsdo7gq-bdfx0-microsoftteams-video.mp4": "/media/mxsdo7gq-bdfx0-microsoftteams-video.mp4-first-frame.jpg",
     "/media/mxu1b99b-3bo56-machined-ingot.mp4": "/media/mxu1b99b-3bo56-machined-ingot.mp4-first-frame.jpg",
-    "/media/mxu2k4tl-h4dxc-microsoftteams-video.mp4": "/media/mxu2k4tl-h4dxc-microsoftteams-video.mp4-first-frame.jpg"
+    "/media/mxu2k4tl-h4dxc-microsoftteams-video.mp4": "/media/mxu2k4tl-h4dxc-microsoftteams-video.mp4-first-frame.jpg",
+    "/media/my1xyulg-lx1v5-machined-ingot.mp4": "/media/my1xyulg-lx1v5-machined-ingot.mp4-first-frame.jpg"
   },
   "projectAliases": {
     "3-piece-compression-mold-2": "3-piece-compression-mold",
