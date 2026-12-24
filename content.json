@@ -402,7 +402,7 @@
               "x": 51.01028650869729,
               "y": 2.2042614735213495,
               "width": 48.989713491302716,
-              "height": 744.5999755859375
+              "height": 769.4000854492188
             }
           ],
           "type": "mediaPair",
@@ -428,7 +428,9 @@
                 "aspect": "square",
                 "enabled": true,
                 "previewVideo": "/media/muu9f707-cm9mr-camera-mount.mov",
-                "previewBehavior": "controls"
+                "previewBehavior": "controls",
+                "caption": "This was the first working prototype and not the final design (on the left) I put this just to show how its used.",
+                "showCaption": true
               }
             }
           ]
