@@ -42,7 +42,7 @@
       "slug": "waste-oil-powered-furnace",
       "thumbnail": "/media/muu64qqx-iq069-furnace-thumbnail.jpeg",
       "thumbnailAlt": "Waste oil powered furnace",
-      "description": "",
+      "description": "I recycled aluminum cans into purified ingots using a waste oil powered furnace. I later machined these ingots in a CNC mill to make my own usable stock for future projects.",
       "video": "/media/testing flame.mp4",
       "previewVideo": "/media/furnace-1080p60-under25mb.mp4",
       "thumbnailMotion": "hover",
@@ -80,13 +80,13 @@
           "image": "/media/oil-burner-aluminum-ingots.webp",
           "alt": "Aluminum ingots cast from recycled cans.",
           "imagePosition": "left",
-          "text": "My goal was to recycle aluminum cans into ingots that I could later remelt and cast into machining stock for future projects. \n\nMy first wood powered design used a cut propane tank with a tangential air inlet, an air mattress inflator for airflow, and a cut fire extinguisher as the crucible. I later upgraded it into a foundry capable of melting dozens of cans per minute."
+          "text": "Heres a pic of some ingots I cast from cans. \n\nMy first prototype was wood powered. I cut the top off a propane tank, welded in a square tube, and used an air mattress inflator to supply forced air.\n\nWhen the inflator melted, I decided it was time to upgrade."
         },
         {
           "id": "furnace-siphon-transition",
           "type": "text",
           "visible": true,
-          "text": "Unfortunately, I don't have any pictures or videos of my first prototype. That design ultimately failed when the blower melted, which pushed me to redesign the furnace using a compressed air, siphon fed atomizer commonly used in waste oil heaters.",
+          "text": "",
           "textAlign": "left",
           "textSize": "normal"
         },
@@ -129,7 +129,7 @@
               "width": 48.98989898989899
             }
           ],
-          "text": "The initial fuel system was extremely simple. A container gravity fed oil through a tube directly into the atomizer inlet. \n\nThe original furnace used a square inlet tube because it had been built around the air mattress inflator, and I didn’t expect the tube geometry to significantly affect airflow. However, after switching to the liquid fuel torch, atomized oil began collecting on the walls of the square tube, causing uneven fuel delivery and an inconsistent and inefficient flame that was both visible and audible during operation. The furnace also required a large amount of burning wood to generate enough heat for the atomized oil to ignite reliably, and the pooled oil made that transition to sustained oil combustion even more difficult."
+          "text": "The initial fuel system was extremely simple. A container gravity fed oil through a tube directly into the atomizer inlet. \n\nHowever, the square tube was way too small for the cone of atomized oil being sprayed. This led to oil pooling on the walls, resulting in inefficient combustion.\n\nThe flame wasn't enough to be self sufficient, so I had to keep using wood to sustain enough heat."
         },
         {
           "id": "section-4f21a1d2-e261-432e-8cff-87ae69583e41",
@@ -158,7 +158,7 @@
             "enabled": true,
             "fit": "cover"
           },
-          "text": "I fixed this by building a new torch assembly, with a circular outlet tube.\n\nAlso, as the oil level dropped, reduced head pressure weakened the gravity fed flow until it could no longer reliably reach the atomizer inlet. I would have to readjust the container every 10 mintues or so. My second version used both the new torch assembly and copper plumbing for the oil."
+          "text": "I fixed this by building a new torch assembly, with a circular outlet tube."
         },
         {
           "id": "section-2c4bd9c5-240e-4d7e-ba41-fca3ab80e4e5",
@@ -189,7 +189,7 @@
               "height": 94.59375
             }
           ],
-          "text": "This is the best run I’ve had with the furnace so far. It can be a little finicky to start, since the furnace needs to be preheated with wood before switching to full oil. Once the chamber is hot enough, the oil ignites consistently and the furnace can sustain the burn on its own."
+          "text": "This is the best run I’ve had with the furnace so far. \n\nIt can be a little finicky to start, since the furnace needs to be preheated with wood before switching to full oil. Once the chamber is hot enough, the oil ignites consistently and the furnace can sustain the burn on its own."
         },
         {
           "id": "section-fbf70361-d5ee-414e-97d5-bd95ffdc8f8e",
@@ -200,7 +200,7 @@
           "id": "section-a2481c76-20fa-4867-b180-4a3debcc4ee7",
           "type": "text",
           "visible": true,
-          "text": "- Waste-oil burner assemblies\n- Optimizing combustion of oil\n- Iterative prototyping and design improvement",
+          "text": "- Waste oil burner assemblies\n- Optimizing combustion of oil\n- Iterative prototyping and design improvement",
           "heading": "What did I learn?"
         },
         {
@@ -332,7 +332,7 @@
               }
             }
           ],
-          "text": "I bought PETG and reprinted everything. However, the new version failed in the same way because the load was acting across the layer lines, so I reprinted it with the layers aligned with the load path."
+          "text": "I bought PETG, a stronger filament. I also reoriented the print so that the layer lines are aligned with the load. "
         },
         {
           "id": "section-f1b6276c-a14c-4441-8978-259985ffb3a8",
@@ -394,7 +394,7 @@
           "visible": true,
           "image": "/media/muuh8xz8-ki2kf-camera-mount-outside.jpg",
           "heading": "",
-          "text": "Here's my finished camera mount. It works exactly how I intended, and I enjoy using it knowing that I turned an idea into a real thing.",
+          "text": "Here's my finished camera mount. It works exactly how I envisioned.\n\nI enjoy using it knowing that I turned an idea into a real thing.",
           "caption": "",
           "showCaption": true,
           "imagePosition": "left",
@@ -540,7 +540,7 @@
         "previewBehavior": "controls"
       },
       "previewVideo": "/media/my1xyulg-lx1v5-machined-ingot.mp4",
-      "thumbnailMotion": "hover",
+      "thumbnailMotion": "loop",
       "thumbnailStyle": {
         "enabled": true,
         "fit": "cover",
