@@ -553,7 +553,7 @@
         "previewBehavior": "controls"
       },
       "previewVideo": "/media/my1xyulg-lx1v5-machined-ingot.mp4",
-      "thumbnailMotion": "loop",
+      "thumbnailMotion": "hover",
       "thumbnailStyle": {
         "enabled": true,
         "fit": "cover",
@@ -1201,7 +1201,8 @@
           "type": "projectEnd",
           "visible": true
         }
-      ]
+      ],
+      "publicationStatus": "public"
     },
     {
       "title": "Mini-Drone",
