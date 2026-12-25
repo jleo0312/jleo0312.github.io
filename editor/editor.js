@@ -305,7 +305,7 @@ async function request(path,{method='GET',body,auth=token,label='the request',re
    else{try{return await response.json();}catch{failure=networkError(path,label);}}
   }
   if(!safe||!retryableGitHubError(failure)||attempt>=2)throw failure;
-  if(saving)status('Connection interrupted during '+label+'. Retrying ('+(attempt+1)+'/2)…');
+  if(saving)status((failure.network?'No response from GitHub':'GitHub HTTP '+failure.status)+' · '+label+'. Retrying ('+(attempt+1)+'/2)…');
   await pause(750*(attempt+1));
  }
 }
@@ -352,6 +352,55 @@ async function savePublishedFiles(files,expected){
   }
  }
 }
+// Restored drafts contain the original Blobs but lose the upload cache.
+// Compare Git object IDs before sending large files again. A path alone
+// is not enough to establish that the bytes in the draft are unchanged.
+async function publishedMedia(treeSha,pending){
+ const files=new Map();
+ if(!globalThis.crypto?.subtle||!pending.some(([,item])=>!item.sha))return files;
+ status('Checking for media already on GitHub…');
+ try{
+  const result=await request('/git/trees/'+treeSha+'?recursive=1',{label:'checking published media',retry:false});
+  for(const file of result.tree){
+   if(file.type==='blob'&&file.path.startsWith('media/'))files.set('/'+file.path,file);
+  }
+ }catch{
+  // The lookup is optional. A missing entry uses the normal upload path.
+ }
+ return files;
+}
+async function matchesPublishedBlob(bytes,file){
+ if(!file||file.size!==bytes.byteLength||!file.sha)return false;
+ try{
+  const header=new TextEncoder().encode('blob '+bytes.byteLength+'\0');
+  const payload=new Uint8Array(header.length+bytes.byteLength);
+  payload.set(header);
+  payload.set(new Uint8Array(bytes),header.length);
+  const digest=await globalThis.crypto.subtle.digest('SHA-1',payload);
+  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('')===file.sha;
+ }catch{return false;}
+}
+async function publishMedia(pending,baseTree,tree){
+ const published=await publishedMedia(baseTree,pending);
+ for(const [path,item] of pending){
+  if(!item.sha){
+   const name=path.split('/').pop(),size=(item.blob.size/1024/1024).toFixed(1);
+   let bytes;
+   try{bytes=await item.blob.arrayBuffer();}
+   catch{throw new Error('Could not read '+name+' from this browser. Download changes to back up your other edits, then replace or remove this media file before publishing.');}
+   const file=published.get(path);
+   if(await matchesPublishedBlob(bytes,file))item.sha=file.sha;
+   else{
+    const label=name+' ('+size+' MB)';
+    status('Uploading '+label+'…');
+    const blob=await request('/git/blobs',{method:'POST',body:{content:encode64(bytes),encoding:'base64'},label:'uploading '+label});
+    item.sha=blob.sha;
+   }
+  }
+  // Include reused objects in the commit even if main moves during upload.
+  tree.push({path:path.slice(1),mode:'100644',type:'blob',sha:item.sha});
+ }
+}
 async function publish(){
  if(!token){$('#connect-dialog').showModal();return;}if(saving)return;
  try{saving=true;$('#publish').disabled=true;status('Checking the latest saved content…');
@@ -360,8 +409,8 @@ async function publish(){
  for(const [path,item]of pendingAssets)window.PortfolioMediaUpload.checkSize(item.blob,/^video\//.test(item.blob.type)||/\.(mp4|mov|webm|m4v|ogv|gif)$/i.test(path));
  if(drafts&&!await saveDraft(true))throw new Error('Your draft projects could not be saved in this browser. Use Download changes to keep a backup before publishing.');
  const missing=missingIn(snapshot);if(missing.length)throw new Error('Replace or remove the unavailable media before publishing: '+missing.map(path=>path.split('/').pop()).join(', ')+'. Download changes for a backup.');
- await publishBase(expected);
- for(const [path,item] of pendingAssets){const name=path.split('/').pop(),size=(item.blob.size/1024/1024).toFixed(1);if(!item.sha){status('Uploading '+name+' ('+size+' MB)…');let bytes;try{bytes=await item.blob.arrayBuffer();}catch{throw new Error('Could not read '+name+' from this browser. Download changes to back up your other edits, then replace or remove this media file before publishing.');}const blob=await request('/git/blobs',{method:'POST',body:{content:encode64(bytes),encoding:'base64'},label:'uploading '+name+' ('+size+' MB)'});item.sha=blob.sha;}tree.push({path:path.slice(1),mode:'100644',type:'blob',sha:item.sha});}
+ const base=await publishBase(expected);
+ await publishMedia(pendingAssets,base.tree,tree);
  status('Saving the page and media…');await savePublishedFiles(tree,expected);
  baseData=snapshot;baseSha='';dirty=!same(data,snapshot);draftVersion++;await saveDraft(true);status(!same(data,working)?'Saved to GitHub. Newer draft edits are still unpublished.':drafts?`Saved to GitHub. Public changes published; ${drafts} draft project${drafts===1?'':'s'} kept in this browser.`:'Saved to GitHub. The website will update after publishing finishes.');
  }catch(error){status(error.message);}finally{saving=false;$('#publish').disabled=false;}
