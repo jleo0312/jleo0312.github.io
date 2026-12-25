@@ -630,7 +630,14 @@
           ],
           "text": "The day that I got my truck. I drove to Oregon to get it, and the drive back was truly an experience. I also took a picture of my dogs in my truck, just like how my dad did when he got his truck.",
           "textBoxes": [],
-          "elements": []
+          "elements": [
+            {
+              "id": "image:projects/toyota-engine-swap/sections/truck-first-two-pair/items/0/imageStyle",
+              "x": 0,
+              "y": 2.2042614735213495,
+              "width": 48.989713491302716
+            }
+          ]
         },
         {
           "id": "truck-oil-section",
@@ -831,7 +838,7 @@
           "visible": true,
           "image": "/media/muu8zlpv-5pxy2-3vze-exploded-view.jpg",
           "heading": "Why did it catch on fire?",
-          "text": "The 3VZ-E engine uses a crossover pipe that merges the passenger side exhaust manifold to the driver's side. The red arrow on the exploded view shows the path the passenger side's exhaust takes. The exhaust is then routed underneath the truck and towards the rear.\n\nDuring the head gasket repair, the crossover pipe is supposed to be installed before the heads because there isn’t enough clearance between the engine and firewall afterward. I didn’t realize this until the heads were already torqued down. Since the head bolts are single-use and I was already planning to build a custom exhaust, I decided not to remove the heads again and wait for new bolts. That meant running the engine without the crossover pipe, allowing hot exhaust to blow directly into the engine bay. It eventually melted a fuel line and started the fire.\n\nWhy did I decide to drive it instead of wait for the exhaust parts to come in?\n\nI was an impatient 18 year old boy with a cool truck.\n\n",
+          "text": "The 3VZ-E’s exhaust crossover pipe needs to be installed before the heads due to limited firewall clearance. I realized this after torquing them down. Being too cheap and impatient to order new single use head bolts, I ran the engine without it. I also knew I was gonna build a new exhaust system, so I thought it was okay. Hot exhaust gases melted a fuel line, starting the fire.\n\nWhy did I decide to drive it instead of wait for the exhaust parts to come in?\n\nI was an impatient 18 year old boy with a cool truck.\n\n",
           "caption": "",
           "showCaption": true,
           "imagePosition": "left",
@@ -873,7 +880,7 @@
               }
             }
           ],
-          "text": "The 5VZ-FE (3.4L) engine is the successor to the 3VZ-E (3.0L), being more powerful and reliable. \n\nThe \"3.4 swap\" is a very popular engine swap because the 3.4 can bolt directly to the factory transmission.\n\nI began the swap by pulling my burnt up 3.0L, and sourcing a 3.4L from Facebook marketplace."
+          "text": "The 5VZ-FE (3.4L) engine is the successor to the 3VZ-E (3.0L), being more powerful and reliable. \n\nThe \"3.4 swap\" is a very popular engine swap because the 3.4 can bolt directly to the factory transmission that came with the 3.0s.\n\nI began the swap by pulling my burnt up 3.0L, and sourcing a 3.4L from Facebook marketplace."
         },
         {
           "id": "section-c3db48e5-78da-4eb4-83b7-4ed685b4188e",
@@ -910,7 +917,7 @@
           "visible": true,
           "image": "/media/muuf7b42-7k97e-rusted-cylinder-walls.jpg",
           "heading": "",
-          "text": "After tearing down the engine, I discovered that the cylinder walls were badly rusted, something the seller didn't tell me. The damage was severe enough that the block had to be bored out by a machine shop.",
+          "text": "After tearing down the engine, I discovered that the cylinder walls were badly rusted, something the seller didn't tell me. \n\nThe damage was severe enough that the block had to be bored out by a machine shop.",
           "caption": "",
           "showCaption": true,
           "imagePosition": "left",
@@ -1036,7 +1043,7 @@
               }
             }
           ],
-          "text": "An internal combustion engine uses valves to \"breathe.\" The engine does this by opening and closing intake and exhaust valves. They are the blue and red upside-down T shaped objects in the gif. \n\nI lapped my valves by applying a fine abrasive lapping compound between the valve face and valve seat, then rotating the valve back and forth against the seat. The compound removes small surface imperfections and helps the two surfaces mate evenly. This improves the seal between the valve and cylinder head, helping the engine maintain compression and preventing combustion gases from leaking past the valve."
+          "text": "An internal combustion engine uses valves to \"breathe.\" The engine does this by opening and closing intake and exhaust valves. They are the blue and red upside down T shaped objects in the gif. \n\nI lapped my valves, meaning I put a gritty \"liquid sandpaper\" on the valves and spun them in the valve seat back and forth. This removes small surface imperfections, improving the seal and preventing combustion gases from leaking past the valve."
         },
         {
           "id": "section-626472a2-527b-4e92-b627-d635cf6946c3",
@@ -1062,7 +1069,7 @@
               }
             }
           ],
-          "text": "Valve lash is the small clearance between the camshaft lobe and the top of the valve shim when the valve is closed. The clearances on my engine were too tight, likely from a combination of valve lapping and normal wear over the engine’s life. I measured each valve clearance with feeler gauges, measured the thickness of each shim with a micrometer, and recorded the results."
+          "text": "Valve lash is the small clearance between the camshaft lobe and the valve shims when the valve is closed. \n\nThe clearances on my engine were too tight, likely from a combination of valve lapping and normal wear over the engine’s life. I measured each valve clearance with feeler gauges, measured the thickness of each shim with a micrometer, and recorded the results."
         },
         {
           "id": "section-07fdf0b3-ed2a-4cbe-a279-9cda8655d1ea",
@@ -1091,7 +1098,7 @@
               }
             }
           ],
-          "text": "I made a spreadsheet to calculate the correct replacement shim thickness for each valve based on my measured clearances and the original shim sizes. "
+          "text": "I made a spreadsheet to calculate the correct replacement shim thickness for each valve based on my measured clearances and the original shim sizes, and bought the shims I needed. \n\nAfter installation, all valve clearances were within spec."
         },
         {
           "id": "section-14c91f34-010e-4af8-aeb4-1a67d2cc6010",
@@ -1178,16 +1185,105 @@
           }
         },
         {
-          "id": "section-c1d7118c-4954-4c99-9210-bcc0af117795",
+          "id": "section-d4d26602-8c59-498a-8528-c98e21c14c74",
           "type": "text",
           "visible": true,
-          "text": "I ran out of time to complete the wiring before returning to school. The engine is fully installed, mounted to the transmission and secured to the engine mounts. The remaining work is primarily electrical: connecting the ECU and integrating the 5VZ-FE wiring into the truck’s original harness. Once those connections are completed, the engine should be ready for its first start.",
-          "heading": "What now?"
+          "text": "I spent hours upon hours of watching YouTube videos, digging through forums older than me, and posting on FaceBook groups searching for answers on how to wire this swap.\n\nSoftware and electricity are my two achilles' heels. I can't see whats going on, so it's basically magic to me.",
+          "heading": "Then came the not so fun part: wiring",
+          "elements": [
+            {
+              "id": "text:projects/toyota-engine-swap/sections/section-d4d26602-8c59-498a-8528-c98e21c14c74/text",
+              "x": 3.5555555555555554,
+              "y": 9.594444274902344,
+              "width": 92.88888888888889
+            }
+          ]
         },
         {
-          "id": "section-72f0b4d4-ef71-408f-8e4d-3a8ea8c2fd66",
-          "type": "spacer",
-          "visible": true
+          "id": "section-07cbc435-383f-4c4b-9a7f-c3e399f1b863",
+          "type": "mediaPair",
+          "visible": true,
+          "items": [
+            {
+              "id": "section-dad82897-86cf-43ae-a62e-ef336d8cd4e3",
+              "type": "image",
+              "src": "",
+              "alt": "",
+              "imageStyle": {
+                "fit": "contain",
+                "aspect": "auto",
+                "enabled": true,
+                "previewVideo": "/media/my3a9n0n-rt4eq-microsoftteams-video--2-.mp4",
+                "previewBehavior": "controls",
+                "height": 0
+              }
+            },
+            {
+              "id": "section-7f47c95e-fc20-4cba-95aa-62f41ccfc504",
+              "type": "image",
+              "src": "",
+              "alt": "",
+              "imageStyle": {
+                "fit": "contain",
+                "aspect": "auto",
+                "enabled": true,
+                "previewVideo": "/media/my3a9psc-14cxo-microsoftteams-video--1-.mp4",
+                "previewBehavior": "controls",
+                "height": 0
+              }
+            }
+          ],
+          "text": "I got the starter wired up, and the engine got to spin over for it's first time.",
+          "elements": [
+            {
+              "id": "image:projects/toyota-engine-swap/sections/section-07cbc435-383f-4c4b-9a7f-c3e399f1b863/items/section-7f47c95e-fc20-4cba-95aa-62f41ccfc504/imageStyle",
+              "x": 51.01028650869729,
+              "y": 2.2042612983423866,
+              "width": 48.989713491302716
+            },
+            {
+              "id": "image:projects/toyota-engine-swap/sections/section-07cbc435-383f-4c4b-9a7f-c3e399f1b863/items/section-dad82897-86cf-43ae-a62e-ef336d8cd4e3/imageStyle",
+              "x": 0,
+              "y": 2.2042614735213495,
+              "width": 48.989713491302716
+            }
+          ]
+        },
+        {
+          "id": "section-eefc2398-105b-4e7c-8360-03435fb51de7",
+          "type": "mediaPair",
+          "visible": true,
+          "items": [
+            {
+              "id": "section-204e6e00-9f43-4a4c-aa54-1ef2724b781d",
+              "type": "image",
+              "src": "",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "auto",
+                "enabled": true,
+                "previewVideo": "/media/my3acxn3-bso6b-microsoftteams-video--3-.mp4",
+                "previewBehavior": "controls",
+                "height": 0
+              }
+            },
+            {
+              "id": "section-5d5bb769-1d01-452d-8b81-f4b49da71148",
+              "type": "image",
+              "src": "",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "auto",
+                "enabled": true,
+                "previewVideo": "/media/my3aczo2-rkutl-microsoftteams-video--4-.mp4",
+                "previewBehavior": "controls",
+                "height": 0
+              }
+            }
+          ],
+          "text": "Finally, I heard the sweet, sweet symphony of a Toyota engine running. \n\nFor 570 days, this truck sat without a running engine.\n"
         },
         {
           "id": "section-61e60df5-fe18-4212-ba30-9bed90cdf54e",
@@ -2636,7 +2732,11 @@
     "/media/my1z01ub-ey75d-rotated.mp4": "/media/my1z01ub-ey75d-rotated.mp4-first-frame.jpg",
     "/media/my1z0le7-4ospp-rotated--1-.mp4": "/media/my1z0le7-4ospp-rotated--1-.mp4-first-frame.jpg",
     "/media/my1z12ns-ll8xf-rotated--1-.mp4": "/media/my1z12ns-ll8xf-rotated--1-.mp4-first-frame.jpg",
-    "/media/my1zbtyi-avvmt-microsoftteams-video.mp4": "/media/my1zbtyi-avvmt-microsoftteams-video.mp4-first-frame.jpg"
+    "/media/my1zbtyi-avvmt-microsoftteams-video.mp4": "/media/my1zbtyi-avvmt-microsoftteams-video.mp4-first-frame.jpg",
+    "/media/my3a9n0n-rt4eq-microsoftteams-video--2-.mp4": "/media/my3a9n0n-rt4eq-microsoftteams-video--2-.mp4-first-frame.jpg",
+    "/media/my3a9psc-14cxo-microsoftteams-video--1-.mp4": "/media/my3a9psc-14cxo-microsoftteams-video--1-.mp4-first-frame.jpg",
+    "/media/my3acxn3-bso6b-microsoftteams-video--3-.mp4": "/media/my3acxn3-bso6b-microsoftteams-video--3-.mp4-first-frame.jpg",
+    "/media/my3aczo2-rkutl-microsoftteams-video--4-.mp4": "/media/my3aczo2-rkutl-microsoftteams-video--4-.mp4-first-frame.jpg"
   },
   "projectAliases": {
     "3-piece-compression-mold-2": "3-piece-compression-mold",
