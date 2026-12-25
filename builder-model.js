@@ -3,7 +3,7 @@
   'use strict';
   const clone = value => JSON.parse(JSON.stringify(value));
   const id = () => 'section-' + (root.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2));
-  const types = { hero:'Homepage introduction', about:'About me', hobbies:'Hobbies', highlights:'Project highlights', galleryIntro:'Gallery introduction', galleryGrid:'Project gallery', projectIntro:'Project introduction', projectVideo:'Project video', projectPhoto:'Project photo', projectThumbnail:'Project cover photo', projectEnd:'Project footer', photoText:'Photo and text', text:'Text', heading:'Heading', video:'Video / GIF', videoText:'Video + text', mediaPair:'Media row', mediaCarousel:'Photo / video carousel', spacer:'Spacer' };
+  const types = { hero:'Homepage introduction', about:'About me', hobbies:'Hobbies', highlights:'Project highlights', galleryIntro:'Gallery introduction', galleryGrid:'Project gallery', projectIntro:'Project introduction', projectVideo:'Project video', projectPhoto:'Project photo', projectThumbnail:'Project cover photo', projectEnd:'Project footer', photoText:'Photo and text', text:'Text box', heading:'Heading', video:'Video / GIF', videoText:'Video + text', mediaPair:'Media row', mediaCarousel:'Photo / video carousel', spacer:'Spacer' };
   const numeric = (value, fallback, min, max) => value != null && value !== '' && Number.isFinite(Number(value)) ? Math.max(min, Math.min(max, Number(value))) : fallback;
   const hash = text => [...String(text)].reduce((n,c)=>((n*31+c.charCodeAt(0))>>>0),0).toString(36);
   function upgrade(input) {
@@ -124,10 +124,12 @@
     return {id:id(),type,visible:true,...(type==='photoText'?{image:'',heading:'',text:'',caption:'',showCaption:true,imagePosition:'left',imageWidth:56,textWidth:44}:type==='heading'?{heading:'New heading'}:type==='text'?{text:''}:type==='video'?{video:'',caption:'',showCaption:true}:{})};
   }
   function photoSource(data,key,section) {const project=pageInfo(data,key)?.project; return project?.photos?.find(p=>p.id===section.sourceId);}
-  const mediaLayouts=[['photoText','Photo and text'],['mediaPair2','Double media + text'],['mediaPair3','Triple media + text'],['balancedMedia','Balanced media grid'],['mediaCarousel','Photo / video carousel']];
+  const mediaLayouts=[['photoText','Photo and text'],['mediaPair2','Double media + text'],['mediaPair3','Triple media + text'],['text','Text box']];
+  const isMediaSection=section=>['photoText','mediaPair','mediaCarousel','video','videoText'].includes(section?.type);
   function layoutOptions(section) {
-    if(['photoText','mediaPair','mediaCarousel','video','videoText'].includes(section?.type))return mediaLayouts;
-    if(['text','heading'].includes(section?.type))return [['text','Text'],['heading','Heading']];
+    if(isMediaSection(section))return mediaLayouts;
+    if(section?.type==='text')return [...mediaLayouts,['heading','Heading']];
+    if(section?.type==='heading')return [['text','Text box'],['heading','Heading']];
     return [];
   }
   function layoutType(section) {return section?.type==='mediaPair'?(section.autoBalance?'balancedMedia':'mediaPair'+(section.items?.length===3?3:2)):['video','videoText'].includes(section?.type)?'photoText':section?.type;}
@@ -147,7 +149,9 @@
     return {id:sectionId,type:video?'videoText':'photoText',visible:true,heading:'',text:'',alt:item.alt||'',imageStyle:style,caption:style.caption||'',showCaption:style.showCaption!==false,...(video?{video:item.src||'',poster:item.poster||'',gifLike:item.gifLike===true,videoPosition:'left'}:{image:item.src||'',imagePosition:'left',imageWidth:56,textWidth:44})};
   }
   function layoutPlan(section,target) {
-    if(!layoutOptions(section).some(([value])=>value===target))throw new Error('Choose a compatible section layout.');
+    // Older layouts and the add-media tool still use these conversions internally.
+    const internal=isMediaSection(section)&&['balancedMedia','mediaCarousel'].includes(target);
+    if(!internal&&!layoutOptions(section).some(([value])=>value===target))throw new Error('Choose a compatible section layout.');
     let media=sectionMedia(section);const slots=target==='balancedMedia'?Math.max(1,media.length):target==='mediaCarousel'?Math.max(6,media.length):target==='mediaPair3'?3:target==='mediaPair2'?2:target==='photoText'?1:0;
     // Empty cards can still have captions or alt text. Keep real media first
     // when shrinking, so an empty middle card cannot displace a later photo.
@@ -179,7 +183,8 @@
     }else if(target==='photoText'){
       const item=media[0]||{type:'image',src:'',imageStyle:{}};
       changed={...singleMedia(item,original.id),...common};
-    }else changed={...common,type:target};
+    }else if(target==='text')changed={...common,type:'text',text:original.text||''};
+    else changed={...common,type:target};
     values.splice(index,1,changed,...plan.overflow.map(item=>({...singleMedia(item),visible:original.visible,contentWidth:original.contentWidth,panelStyle:original.panelStyle?clone(original.panelStyle):undefined})));
     return changed;
   }
@@ -229,7 +234,7 @@
   function addMediaCards(data,key,sectionId,count) {
     if(![1,2,3].includes(count))throw new Error('Choose one, two or three media boxes.');
     const values=sections(data,key,true),index=values.findIndex(section=>section.id===sectionId);
-    if(index<0||!layoutOptions(values[index]).some(([type])=>type==='balancedMedia'))throw new Error('Choose a media section.');
+    if(index<0||!isMediaSection(values[index]))throw new Error('Choose a media section.');
     const section=values[index].type==='mediaPair'?values[index]:changeLayout(data,key,index,'balancedMedia');
     section.autoBalance=true;section.items||=[];section.items.forEach(item=>{item.id||=id();});
     section.elements=(section.elements||[]).filter(element=>element.id.includes('/textBoxes/'));
