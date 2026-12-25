@@ -2202,6 +2202,72 @@
           "text": "Heres the finished product! We had a perfect infusion, with zero voids or defects. The Crimson Robotics Team was very happy with the results."
         },
         {
+          "id": "section-5adb9762-92bb-4a13-9b9e-0e8a0d1c6b3e",
+          "type": "mediaPair",
+          "visible": true,
+          "items": [
+            {
+              "id": "section-89ca2747-0743-432d-a4c3-233e763692a7",
+              "type": "image",
+              "src": "/media/my38r084-442kx-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "square"
+              }
+            },
+            {
+              "id": "section-7d5d20b9-d047-492a-8563-609d4a27398f",
+              "type": "image",
+              "src": "/media/my38qn89-3ebio-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "square"
+              }
+            }
+          ],
+          "text": "Then, they used the CNC router (also in the Frank Innovation Zone) to cut out plates for their bots."
+        },
+        {
+          "id": "section-b2cdb4ad-9edf-4f68-a1b3-ec150ad72069",
+          "type": "mediaPair",
+          "visible": true,
+          "items": [
+            {
+              "id": "section-c9a86f7e-8cf6-40e2-be08-a563e70b8b55",
+              "type": "image",
+              "src": "/media/my38oeoc-0r9b9-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "square"
+              }
+            },
+            {
+              "id": "section-026f5c14-624f-4653-b534-1d1b7356dd72",
+              "type": "image",
+              "src": "/media/my38okrq-s5fwe-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "square"
+              }
+            },
+            {
+              "id": "section-01467801-245f-45e9-bb56-efb9c543c7c7",
+              "type": "image",
+              "src": "/media/my38rcwu-4cf75-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "square"
+              }
+            }
+          ],
+          "text": "Here's a few pictures of how they used the carbon fiber."
+        },
+        {
           "id": "original-projectEnd",
           "type": "projectEnd",
           "visible": true
