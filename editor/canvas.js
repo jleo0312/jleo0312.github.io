@@ -112,7 +112,8 @@ function mount({data,key,settings,model,send}){
     const size=Math.round(parseFloat(getComputedStyle(picked.node).fontSize)||18),sizes=[12,14,16,18,20,24,28,32,40,48,64,80,96];if(!sizes.includes(size))sizes.push(size);sizes.sort((a,b)=>a-b);
     toolbar.append(selectControl('Font size','font-size',sizes.map(s=>[s,s+' px']),size),selectControl('Text alignment','text-align',[['left','Left'],['center','Center'],['right','Right']],layoutValue()?.align||getComputedStyle(picked.node).textAlign||'left'));
    }
-   toolbar.append(widthControl(),button('Reset position','reset-position'),button('Bring forward','front'),button('Send backward','back'));
+   toolbar.append(widthControl(),button('Reset position','reset-position'));
+   if(picked.kind==='text')toolbar.append(button('Bring forward','front'),button('Send backward','back'));
    if(item){
     const hasPreview=!!read(data,item.videoSrcPath);
     toolbar.append(button('Return to Media','return-media'));
@@ -123,14 +124,16 @@ function mount({data,key,settings,model,send}){
     toolbar.append(selectControl('Media type','video-behavior',[['still','Photo'],['controls','Video player'],['loop','GIF / animated video'],['hover','Hover preview']],read(data,item.motionPath)||(hasPreview?item.defaultMotion:'still')));
     for(const [value,label]of [['left','Photo left'],['right','Photo right'],['above','Above text'],['below','Below text']])if(item.layoutPath)toolbar.append(button(label,'layout',value));
     toolbar.append(selectControl('Image proportions','aspect',[['auto','Original shape'],['square','Square'],['portrait','Portrait · 4:5'],['tall','Portrait · 3:4'],['landscape','Landscape'],['wide','Wide']],read(data,item.path+'.aspect')||'auto'));
-    toolbar.append(button(read(data,item.path+'.fit')==='cover'?'Show whole photo':'Fill / crop','fit'),button(cropFrame?'Done cropping':'Move crop','crop'),button('Edit caption','caption'));
+    toolbar.append(button(read(data,item.path+'.fit')==='cover'?'Show whole photo':'Fill / crop','fit'),button(cropFrame?'Done cropping':'Move crop','crop'));
     if(item.caption?.textContent.trim())toolbar.append(button(read(data,item.visiblePath)===false?'Show caption':'Hide caption','caption-visibility'));
     if(item.frame.closest('[data-project]'))toolbar.append(button('✥ Reorder cards','reorder-cards'));
    }
-   if(picked.kind==='text'&&section)toolbar.append(button('Duplicate text','duplicate-text'),button('Delete text','delete-text'));
-   if(section)toolbar.append(button('+ Text box','add-text'));
-   if(section&&['text','heading','photoText','projectPhoto','projectThumbnail','mediaPair','videoText','video'].includes(section.type))toolbar.append(button('Background','background'));
-   toolbar.append(button('More controls','details'));
+   if(picked.kind==='text'){
+    if(section)toolbar.append(button('Duplicate text','duplicate-text'),button('Delete text','delete-text'));
+    if(section)toolbar.append(button('+ Text box','add-text'));
+    if(section&&['text','heading','photoText','projectPhoto','projectThumbnail','mediaPair','videoText','video'].includes(section.type))toolbar.append(button('Background','background'));
+    toolbar.append(button('More controls','details'));
+   }
   }else{
    const label=document.createElement('span');label.className='canvas-toolbar-label';label.textContent=model.types[section.type]||'Section';toolbar.append(label);
    const drag=button('✥ Move section','drag-section');drag.className='canvas-grab';toolbar.append(drag);
@@ -232,7 +235,6 @@ function mount({data,key,settings,model,send}){
   else if(action==='layout'){if(picked&&objects.record(picked))objectChange(null);transaction('image-layout',{position:b.dataset.value});}
   else if(action==='fit')transaction('image-fit',{fit:fitValue(item)==='cover'?'contain':'cover'});
   else if(action==='crop'){photoCrop=cropFrame?null:{key,id:selectedId,path:selectedImage};syncCrop();buildToolbar();}
-  else if(action==='caption'){item.caption.classList.remove('canvas-optional');item.caption.dataset.forceShow='true';startText(item.caption);}
   else if(action==='caption-visibility')transaction('caption-visibility',{visible:read(data,item.visiblePath)===false});
   else if(action==='details')send({action:'show-details',id:selectedId,imagePath:selectedImage,textPath:selectedText});
   else if(action==='background'){stopText();send({action:'show-background',id:selectedId,textPath:selectedText});}
