@@ -1,7 +1,7 @@
 {
   "name": "Josh",
   "portrait": "/media/IMG_4075_web-1.jpg",
-  "bio": "I’ve always liked building things and making them better. Growing up, I would take apart toys, electronics, and anything mechanical I could get my hands on.\n\nIn middle school, I got my first 3D printer and started experimenting with printing designs I found online, eventually learning to make simple CAD models of my own. Around the same time, my dad got a welder and I started learning how to make things out of metal. During my freshman and sophomore years of high school, I picked up free, non-running lawn mowers from Facebook Marketplace, repaired them, and sold them for some side cash. I later spent two summers working as a mechanic at a local shop, gaining hands-on experience repairing and maintaining vehicles.\n\nI’m currently studying mechanical engineering at Washington State University. I also manage a composite manufacturing studio sponsored by Janicki, where I work with resin infusion, compression molding, tooling design, and help other peers learn the process.\n",
+  "bio": "I’ve always liked finding out how things work and making them better. Growing up, I would take apart toys, electronics, and anything mechanical I could get my hands on.\n\nIn middle school, I got my first 3D printer and started experimenting with printing designs I found online, eventually learning to make simple CAD models of my own. Around the same time, my dad got a welder and I started learning how to make things out of metal. During my freshman and sophomore years of high school, I picked up free, non running lawn mowers from Facebook Marketplace, repaired them, and sold them for some side cash. I later spent two summers working as a mechanic at a local shop, gaining hands-on experience repairing and maintaining vehicles.\n\nI’m currently studying mechanical engineering at Washington State University. I also manage a composite manufacturing studio sponsored by Janicki, where I work with resin infusion, compression molding, tooling design, and help other peers learn the process.\n",
   "personal": "Me with Adam Schultz, my boss at Schultz & Sons Automotive, during the summer of 2026.\n",
   "hobbies": [
     {
@@ -42,7 +42,7 @@
       "slug": "waste-oil-powered-furnace",
       "thumbnail": "/media/muu64qqx-iq069-furnace-thumbnail.jpeg",
       "thumbnailAlt": "Waste oil powered furnace",
-      "description": "I recycled aluminum cans into purified ingots using a waste oil powered furnace. I later machined these ingots in a CNC mill to make my own usable stock for future projects.",
+      "description": "I melted aluminum cans into pure ingots using a waste oil powered furnace. I later machined these ingots in a CNC mill to make my own usable stock for future projects.",
       "video": "/media/testing flame.mp4",
       "previewVideo": "/media/furnace-1080p60-under25mb.mp4",
       "thumbnailMotion": "hover",
@@ -181,10 +181,162 @@
               "height": 94.59375
             }
           ],
-          "text": "This is the best run I’ve had with the furnace so far. \n\nIt can be a little finicky to start, since the furnace needs to be preheated with wood before switching to full oil. Once the chamber is hot enough, the oil ignites consistently and the furnace can sustain the burn on its own."
+          "text": "It can be a little finicky to start, since the furnace needs to be preheated with wood before switching to full oil. \n\nOnce the chamber is hot enough, the oil ignites consistently and the furnace can sustain the burn on its own."
         },
         {
           "id": "section-fbf70361-d5ee-414e-97d5-bd95ffdc8f8e",
+          "type": "spacer",
+          "visible": true
+        },
+        {
+          "id": "section-14972491-8293-4bf7-a124-d7b7e8e63160",
+          "type": "photoText",
+          "visible": true,
+          "heading": "",
+          "text": "I added 2 inches of ceramic wool insulation, and a layer of refractory cement.\n\nThe lid doesn't have insulation, and you can see the drastic difference, as the lid is glowing red.\n\nAlso, it makes pulsejet-like sounds. Not exactly sure whats going on that causes that, but it sounds cool.",
+          "alt": "",
+          "imageStyle": {
+            "enabled": true,
+            "previewVideo": "/media/my95fj4n-8f6f1-microsoftteams-video--5-.mp4",
+            "previewBehavior": "controls"
+          },
+          "caption": "",
+          "showCaption": true,
+          "image": "",
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44,
+          "elements": []
+        },
+        {
+          "id": "section-a96f950a-0b43-48df-8edb-e278e4879f97",
+          "type": "mediaPair",
+          "visible": true,
+          "items": [
+            {
+              "id": "section-c8c32046-5b12-4b49-a9db-b6c1697d6806",
+              "type": "image",
+              "src": "/media/my95kt8q-cpz0h-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "tall",
+                "enabled": true,
+                "height": 0
+              }
+            },
+            {
+              "id": "section-a5738436-7afe-4534-9059-31e435db826f",
+              "type": "image",
+              "src": "",
+              "alt": "",
+              "imageStyle": {
+                "fit": "contain",
+                "aspect": "tall",
+                "enabled": true,
+                "previewVideo": "/media/my95l0ls-orbx5-microsoftteams-video--7-.mp4",
+                "previewBehavior": "controls",
+                "height": 0
+              }
+            }
+          ],
+          "text": "If that's not some of the coolest shit you've ever seen, I'd love to know what is.\n\nThat blue flame is a visual indicator of complete, efficient combustion. \n\nThe camera doesn't do it justice, the roaring flame starts out a bright baby blue, then purple, then orange.",
+          "elements": [
+            {
+              "id": "image:projects/waste-oil-powered-furnace/sections/section-a96f950a-0b43-48df-8edb-e278e4879f97/items/section-a5738436-7afe-4534-9059-31e435db826f/imageStyle",
+              "x": 51.81850898878294,
+              "y": 2.2042614735213495,
+              "width": 48.18148540549025,
+              "height": 722.2692952341571
+            }
+          ]
+        },
+        {
+          "id": "section-2bb68f11-c9ad-4d0b-a6ee-6441c521c92f",
+          "type": "mediaPair",
+          "visible": true,
+          "items": [
+            {
+              "id": "section-7832d79b-cd95-4a4d-af55-16942a4551e5",
+              "type": "image",
+              "src": "",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "auto",
+                "enabled": true,
+                "previewVideo": "/media/my95ijnt-60oe7-microsoftteams-video--6-.mp4",
+                "previewBehavior": "controls",
+                "height": 0
+              }
+            },
+            {
+              "id": "section-1ffc138a-1c5c-4cc4-a2fb-51ad95ff58e2",
+              "type": "image",
+              "src": "/media/my95iho7-aiw4q-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "auto",
+                "enabled": true,
+                "height": 0
+              }
+            }
+          ],
+          "text": "Pouring some aluminum billets. These will be machined later."
+        },
+        {
+          "id": "section-78094a67-b0fb-4e02-9613-b12468bbb9b2",
+          "visible": true,
+          "heading": "",
+          "text": "I yielded 8.901kg of aluminum. \n\nJust for fun, I calculated how much energy it took to melt 1.927kg of aluminum. (I learned how to do this in physics class!)\n\n1.893 mega joules!\nThat's roughly the same amount of energy as a 3500lb car falling from a 40 story building.\n\nAlso, I decided to calculate how much horsepower the furnace was producing. I got 1.41 horsepower, however that only accounts for the energy it took to melt 1.927kg. It doesn't account for heat energy to the crucible, and the enormous amount of heat lost to the environment. \n\nI plan on calculating more accurately in the future, and I bet its atleast triple that 1.41 horsepower.",
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44,
+          "elements": [
+            {
+              "id": "image:projects/waste-oil-powered-furnace/sections/section-78094a67-b0fb-4e02-9613-b12468bbb9b2/items/0/imageStyle",
+              "x": 0,
+              "y": 2.204261823879275,
+              "width": 48.989713491302716
+            },
+            {
+              "id": "image:projects/waste-oil-powered-furnace/sections/section-78094a67-b0fb-4e02-9613-b12468bbb9b2/items/section-0505eb38-7e6b-46b3-babd-27ef7eeddabc/imageStyle",
+              "x": 51.01028650869729,
+              "y": 2.2042619990582377,
+              "width": 48.989713491302716
+            }
+          ],
+          "type": "mediaPair",
+          "items": [
+            {
+              "type": "image",
+              "src": "/media/my95o8k6-k1p68-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "caption": "",
+                "showCaption": true,
+                "enabled": true,
+                "aspect": "tall",
+                "height": 0
+              }
+            },
+            {
+              "id": "section-0505eb38-7e6b-46b3-babd-27ef7eeddabc",
+              "type": "image",
+              "src": "/media/my95odjc-jq9gu-pasted-photo.png",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "tall",
+                "enabled": true,
+                "height": 0
+              }
+            }
+          ]
+        },
+        {
+          "id": "section-949bd8b7-d07b-4641-bf70-883b402a857e",
           "type": "spacer",
           "visible": true
         },
@@ -199,13 +351,6 @@
           "id": "section-5b348502-f7aa-4217-a2fa-1a819c500411",
           "type": "spacer",
           "visible": true
-        },
-        {
-          "id": "section-d64225ea-6929-48ed-9960-330fe9de7542",
-          "type": "text",
-          "visible": true,
-          "text": "I plan to further upgrade the furnace by adding ceramic wool insulation to reduce heat loss and improve efficiency. I also want to add a dedicated oil preheating system to lower the fuel’s viscosity and improve flow and atomization. With these upgrades, I’m hoping to reach temperatures high enough to melt copper.",
-          "heading": "What's next?"
         },
         {
           "id": "end-waste-oil-furnace",
@@ -2735,7 +2880,10 @@
     "/media/my3a9n0n-rt4eq-microsoftteams-video--2-.mp4": "/media/my3a9n0n-rt4eq-microsoftteams-video--2-.mp4-first-frame.jpg",
     "/media/my3a9psc-14cxo-microsoftteams-video--1-.mp4": "/media/my3a9psc-14cxo-microsoftteams-video--1-.mp4-first-frame.jpg",
     "/media/my3acxn3-bso6b-microsoftteams-video--3-.mp4": "/media/my3acxn3-bso6b-microsoftteams-video--3-.mp4-first-frame.jpg",
-    "/media/my3aczo2-rkutl-microsoftteams-video--4-.mp4": "/media/my3aczo2-rkutl-microsoftteams-video--4-.mp4-first-frame.jpg"
+    "/media/my3aczo2-rkutl-microsoftteams-video--4-.mp4": "/media/my3aczo2-rkutl-microsoftteams-video--4-.mp4-first-frame.jpg",
+    "/media/my95fj4n-8f6f1-microsoftteams-video--5-.mp4": "/media/my95fj4n-8f6f1-microsoftteams-video--5-.mp4-first-frame.jpg",
+    "/media/my95ijnt-60oe7-microsoftteams-video--6-.mp4": "/media/my95ijnt-60oe7-microsoftteams-video--6-.mp4-first-frame.jpg",
+    "/media/my95l0ls-orbx5-microsoftteams-video--7-.mp4": "/media/my95l0ls-orbx5-microsoftteams-video--7-.mp4-first-frame.jpg"
   },
   "projectAliases": {
     "3-piece-compression-mold-2": "3-piece-compression-mold",
