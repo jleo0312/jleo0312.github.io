@@ -392,6 +392,44 @@ async function matchesPublishedBlob(bytes,file){
   return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('')===file.sha;
  }catch{return false;}
 }
+// Work on the publish snapshot so a failed save leaves the original draft intact.
+async function compactPastedPhotos(pending,snapshot){
+ const replacements=new Map();
+ for(const [path,item] of pending){
+  if(item.sha||item.blob.size<4*1024*1024||!/-pasted-photo\.png$/i.test(path))continue;
+  const target=path.slice(0,-4)+'.webp';
+  let copy=assets.get(target);
+  if(!copy){
+   status('Optimizing pasted photo for upload…');
+   let bitmap;
+   try{
+    bitmap=await createImageBitmap(item.blob);
+    const canvas=document.createElement('canvas');
+    const scale=Math.min(1,2560/Math.max(bitmap.width,bitmap.height));
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const ctx=canvas.getContext('2d');
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.92));
+    if(blob?.type!=='image/webp'||!blob.size||blob.size>=item.blob.size)continue;
+    copy={blob,url:URL.createObjectURL(blob)};
+    assets.set(target,copy);
+   }catch{continue;}
+   finally{bitmap?.close();}
+  }
+  replacements.set(path,target);
+ }
+ replacePhotoPaths(snapshot,replacements);
+ return replacements;
+}
+function replacePhotoPaths(value,replacements){
+ if(!replacements.size||!value||typeof value!=='object')return;
+ for(const [field,child] of Object.entries(value)){
+  if(replacements.has(child))value[field]=replacements.get(child);
+  else replacePhotoPaths(child,replacements);
+ }
+}
 async function publishMedia(pending,baseTree,tree){
  const published=await publishedMedia(baseTree,pending);
  for(const [path,item] of pending){
@@ -422,8 +460,15 @@ async function publish(){
  if(drafts&&!await saveDraft(true))throw new Error('Your draft projects could not be saved in this browser. Use Download changes to keep a backup before publishing.');
  const missing=missingIn(snapshot);if(missing.length)throw new Error('Replace or remove the unavailable media before publishing: '+missing.map(path=>path.split('/').pop()).join(', ')+'. Download changes for a backup.');
  const base=await publishBase(expected);
- await publishMedia(pendingAssets,base.tree,tree);
+ const replacements=await compactPastedPhotos(pendingAssets,snapshot);
+ if(replacements.size){
+  M.validate(snapshot);
+  tree[0].content=JSON.stringify(snapshot,null,2)+'\n';
+ }
+ await publishMedia(usedAssets(snapshot),base.tree,tree);
  status('Saving the page and media…');await savePublishedFiles(tree,expected);
+ replacePhotoPaths(data,replacements);
+ replacePhotoPaths(working,replacements);
  baseData=snapshot;baseSha='';dirty=!same(data,snapshot);draftVersion++;await saveDraft(true);status(!same(data,working)?'Saved to GitHub. Newer draft edits are still unpublished.':drafts?`Saved to GitHub. Public changes published; ${drafts} draft project${drafts===1?'':'s'} kept in this browser.`:'Saved to GitHub. The website will update after publishing finishes.');
  }catch(error){status(error.message);}finally{saving=false;$('#publish').disabled=false;}
 }
