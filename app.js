@@ -780,8 +780,8 @@ function playExpandedVideo(box,media,trigger,source,restoreFocus){
     .expanded-player{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;overscroll-behavior:contain}
     .expanded-player::backdrop{background:transparent}
     .expanded-player video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;background:black}
-    .expanded-player button{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;color:white;background:#19191bbd;border:1px solid #ffffff50;font:28px/1 system-ui;cursor:pointer}
-  </style><video playsinline controls controlslist="nofullscreen"></video><button type="button" aria-label="Close video" autofocus>×</button>`;
+    .expanded-player button{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;color:white;background:#19191bbd;border:1px solid #ffffff50;appearance:none;padding:0;display:grid;place-items:center;cursor:pointer}
+  </style><video playsinline controls controlslist="nofullscreen"></video><button type="button" aria-label="Close video" autofocus><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4L18 18M18 4L4 18"/></svg></button>`;
   const player=dialog.querySelector('video'),exit=dialog.querySelector('button');
   player.muted=media.muted;
   player.volume=media.volume;
