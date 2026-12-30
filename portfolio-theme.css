@@ -8,8 +8,8 @@
 }
 :root:not([data-tone]), :root[data-tone="dark"], :root[data-tone="dim"] {
   color-scheme: dark;
-  --ink: #f5f5f6;
-  --muted: #d3d3d7;
+  --ink: #dedee1;
+  --muted: #c1c1c6;
   --panel: #333336;
   --line: #525256;
   --blue: #a3d4ff;
@@ -52,3 +52,5 @@ body, .site-header, .skip { background: var(--surface); }
 .carousel-dot[aria-current=true]:after { background: var(--ink); }
 .image-placeholder, .video-placeholder, .content-section .image-box, .media-carousel .image-box,
 .portrait-box, .hero-photo, .hobby-photo, .photo-text-row .photo-link { background-color: var(--panel); }
+
+.hero-photo, .portrait-box, .hobby-photo, .demo-thumbnail { border: 0; }
