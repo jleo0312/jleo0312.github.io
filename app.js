@@ -357,7 +357,7 @@ function bindCarousel(carousel) {
   const interval = (Number.isFinite(seconds) ? Math.max(1, Math.min(30, seconds)) : 2.5) * 1000;
   let index = Math.max(0,Math.min(count-1,Number(carousel.dataset.currentGroup)||0)), visualIndex = index, timer, finishTimer, busy = false;
   let userPaused = reducedMotion.matches || editorPreview || carousel.dataset.autoplay==='false', hovered = false, focused = false, visible = false;
-  const canRun = () => !userPaused && !hovered && !focused && visible && !document.hidden;
+  const canRun = () => !carousel.hasAttribute('data-video-open') && !userPaused && !hovered && !focused && visible && !document.hidden;
   function schedule() {
     clearTimeout(timer);
     if (canRun()) timer = setTimeout(() => move(1), interval);
@@ -771,62 +771,130 @@ function bindPhotoRotations(){
   });
   activeCleanups.push(()=>{events.abort();observer.disconnect();});
 }
+// Keep the source in the layout so the return animation can target its current position.
+function playExpandedVideo(box,media,trigger,source){
+  const dialog=document.createElement('dialog');
+  dialog.className='expanded-player';
+  dialog.setAttribute('aria-label',media.getAttribute('aria-label')||'Video player');
+  dialog.innerHTML=`<style>
+    .expanded-player{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;overscroll-behavior:contain}
+    .expanded-player::backdrop{background:transparent}
+    .expanded-player video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;background:black}
+    .expanded-player button{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;color:white;background:#19191bbd;border:1px solid #ffffff50;font:28px/1 system-ui;cursor:pointer}
+  </style><video playsinline controls controlslist="nofullscreen"></video><button type="button" aria-label="Close video" autofocus>×</button>`;
+  const player=dialog.querySelector('video'),exit=dialog.querySelector('button');
+  player.muted=media.muted;
+  player.volume=media.volume;
+  if(media.poster)player.poster=media.poster;
+  else if(media.readyState>=2&&media.videoWidth){
+    // Show the tapped frame while the full player buffers.
+    try{
+      const frame=document.createElement('canvas');
+      const scale=Math.min(1,900/Math.max(media.videoWidth,media.videoHeight));
+      frame.width=media.videoWidth*scale;
+      frame.height=media.videoHeight*scale;
+      frame.getContext('2d').drawImage(media,0,0,frame.width,frame.height);
+      player.poster=frame.toDataURL('image/jpeg',0.85);
+    }catch{} // Cross-origin media can still play.
+  }
+  player.src=source;
+  document.body.append(dialog);
+  document.body.classList.add('lightbox-open');
+  const carousel=box.closest('.project-carousel');
+  carousel?.setAttribute('data-video-open','');
+  dialog.showModal();
+
+  function bounds(node){
+    const {left,top,width,height}=node.getBoundingClientRect();
+    return {left:left+'px',top:top+'px',width:width+'px',height:height+'px',borderRadius:getComputedStyle(node).borderRadius};
+  }
+  function animate(from,to,opening){
+    if(reducedMotion.matches||!player.animate)return null;
+    const timing={duration:opening?360:280,easing:'cubic-bezier(.22,.75,.25,1)'};
+    exit.animate([{opacity:opening?0:1},{opacity:opening?1:0}],{...timing,fill:'forwards'});
+    return player.animate([from,to],timing);
+  }
+  let motion=animate(bounds(box),bounds(player),true),closing=false;
+  function dispose(){
+    if(!dialog.isConnected)return;
+    closing=true;
+    motion?.cancel();
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    carousel?.removeAttribute('data-video-open');
+    dialog.close();
+    dialog.remove();
+    document.body.classList.remove('lightbox-open');
+    trigger.focus({preventScroll:true});
+  }
+  function shrink(){
+    if(closing)return;
+    closing=true;
+    player.pause();
+    const start=bounds(player);
+    motion?.cancel();
+    motion=animate(start,bounds(box),false);
+    if(motion)motion.finished.then(dispose,dispose);
+    else dispose();
+  }
+  exit.onclick=shrink;
+  dialog.oncancel=event=>{event.preventDefault();shrink();};
+  player.onended=shrink;
+  player.play().catch(()=>{}); // Native controls remain available if autoplay is blocked.
+  return dispose;
+}
+
 function bindImageLightbox() {
   if (editorPreview) return;
-
-  // Photos, GIFs, and preview animations share the enlarge control.
-  const zoomMedia=box=>{
-    const videos=[...box.querySelectorAll(':scope > video')];
-    const animation=videos.find(video=>video.dataset.gifLike==='true'||video.classList.contains('media-preview'));
-    if(animation)return animation;
-    if(videos.length)return null;
-    const animated=[...box.querySelectorAll(':scope > img.media-preview')].find(img=>/\.gif(?:[?#]|$)/i.test(img.currentSrc||img.src||''));
-    return animated||box.querySelector(':scope > img:not(.video-thumbnail)');
-  };
+  const zoomMedia=box=>box.querySelector(':scope > video.media-preview')||box.querySelector(':scope > video:not(.video-thumbnail)')||
+    box.querySelector(':scope > img.media-preview')||box.querySelector(':scope > img:not(.video-thumbnail)');
+  let dismissVideo;
   const boxes=[...app.querySelectorAll('.image-frame .image-box,.video-frame .video-media-box')].filter(box=>zoomMedia(box));
+  app.querySelectorAll('.thumbnail > video.card-video-player').forEach(video=>boxes.push(video.parentElement));
   if(!boxes.length)return;
 
   const events=new AbortController(),options={signal:events.signal};
   const overlay=document.createElement('div');
   overlay.className='photo-lightbox';
   overlay.hidden=true;
-  overlay.innerHTML='<img class="photo-lightbox-image" alt="" hidden><video class="photo-lightbox-video" autoplay loop muted playsinline preload="metadata" hidden></video>';
+  overlay.innerHTML='<img class="photo-lightbox-image" alt="" hidden>';
   document.body.append(overlay);
-  const enlargedImage=overlay.querySelector('.photo-lightbox-image'),enlargedVideo=overlay.querySelector('.photo-lightbox-video');
+  const enlargedImage=overlay.querySelector('.photo-lightbox-image');
   let lastTrigger=null;
   let rotation=0;
   function fitEnlarged(){
     if(overlay.hidden)return;
-    const enlarged=enlargedVideo.hidden?enlargedImage:enlargedVideo;
-    const naturalWidth=enlarged===enlargedVideo?enlarged.videoWidth:enlarged.naturalWidth,naturalHeight=enlarged===enlargedVideo?enlarged.videoHeight:enlarged.naturalHeight;
+    const enlarged=enlargedImage;
+    const {naturalWidth,naturalHeight}=enlarged;
     if(!naturalWidth||!naturalHeight)return;
     const quarter=rotation%180!==0,width=overlay.clientWidth-40,height=overlay.clientHeight-40;
     const scale=Math.min(1,(quarter?height:width)/naturalWidth,(quarter?width:height)/naturalHeight);
     enlarged.style.width=naturalWidth*scale+'px';enlarged.style.height=naturalHeight*scale+'px';enlarged.style.maxWidth='none';enlarged.style.maxHeight='none';enlarged.style.transform=`rotate(${rotation}deg)`;
   }
-  enlargedImage.addEventListener('load',fitEnlarged,options);enlargedVideo.addEventListener('loadedmetadata',fitEnlarged,options);window.addEventListener('resize',fitEnlarged,options);
+  enlargedImage.addEventListener('load',fitEnlarged,options);window.addEventListener('resize',fitEnlarged,options);
 
   function open(box,trigger){
     const media=zoomMedia(box);
     if(!media)return;
     const source=media.currentSrc||media.getAttribute('src')||media.dataset.src;
     if(!source)return;
+    if(media.tagName==='VIDEO'){
+      dismissVideo=playExpandedVideo(box,media,trigger,source);
+      return;
+    }
     lastTrigger=trigger;
-    const isVideo=media.tagName==='VIDEO',enlarged=isVideo?enlargedVideo:enlargedImage;
-    rotation=isVideo||media.classList.contains('media-preview')?0:photoRotation(getComputedStyle(box.closest('[data-image-style]')).getPropertyValue('--photo-rotation'));
-    enlargedImage.hidden=isVideo;enlargedVideo.hidden=!isVideo;
-    enlarged.src=source;
-    if(isVideo){enlargedVideo.volume=media.volume;enlargedVideo.setAttribute('aria-label',media.getAttribute('aria-label')||'Enlarged animation');}
-    else enlargedImage.alt=media.alt||'Enlarged image';
+    rotation=media.classList.contains('media-preview')?0:photoRotation(getComputedStyle(box.closest('[data-image-style]')).getPropertyValue('--photo-rotation'));
+    enlargedImage.hidden=false;
+    enlargedImage.src=source;
+    enlargedImage.alt=media.alt||'Enlarged image';
     overlay.hidden=false;
     document.body.classList.add('lightbox-open');
     fitEnlarged();
-    if(isVideo)enlargedVideo.play().catch(()=>{});
   }
   function close(){
     if(overlay.hidden)return;
     overlay.hidden=true;
-    enlargedVideo.pause();enlargedVideo.removeAttribute('src');enlargedVideo.load();
     enlargedImage.removeAttribute('src');
     document.body.classList.remove('lightbox-open');
     lastTrigger?.focus({preventScroll:true});
@@ -837,18 +905,24 @@ function bindImageLightbox() {
     const trigger=document.createElement('button');
     trigger.type='button';
     trigger.className='photo-zoom-trigger';
-    trigger.setAttribute('aria-label',box.querySelector(':scope > video')?'Enlarge animation':'Enlarge image');
+    trigger.setAttribute('aria-label',box.querySelector(':scope > video')?'Play video in full screen':'Enlarge image');
     trigger.innerHTML='<span class="photo-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"></path></svg></span>';
+    const video=box.querySelector(':scope > video');
+    if(video?.controls){
+      video.controls=false;
+      trigger.style.alignItems=trigger.style.justifyContent='center';
+      trigger.innerHTML='<svg aria-hidden="true" width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="26" fill="rgba(16,16,19,.65)"/><path fill="white" d="M22 16L39 27L22 38Z"/></svg>';
+    }
     box.append(trigger);
     trigger.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();open(box,trigger);},options);
   });
 
-  enlargedImage.addEventListener('click',close,options);enlargedVideo.addEventListener('click',close,options);
+  enlargedImage.addEventListener('click',close,options);
   overlay.addEventListener('click',event=>{if(event.target===overlay)close();},options);
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!overlay.hidden)close();},options);
   activeCleanups.push(()=>{
     events.abort();
-    enlargedVideo.pause();
+    dismissVideo?.();
     overlay.remove();
     document.body.classList.remove('lightbox-open');
     boxes.forEach(box=>{box.classList.remove('photo-zoomable');box.querySelector(':scope > .photo-zoom-trigger')?.remove();});
