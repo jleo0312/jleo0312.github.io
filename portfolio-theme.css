@@ -29,7 +29,7 @@ body, .site-header, .skip { background: var(--surface); }
 .video-text-copy { background: var(--panel); }
 .brand span, h1 span, .card-index, .about-grid p, .about-grid .portrait-caption,
 .interests span, .story-row p, .hobby-card p, .photo-text-row p, .hobbies-intro,
-.builder-section .section-copy p, .builder-section .pair-caption,
+.builder-section .section-copy p, .builder-section .content-section > p.pair-caption,
 .builder-section.section-text .text-section p, .builder-section.section-video > .content-section > p,
 .section-row.layout-above .section-copy p, .video-text-copy p { color: var(--muted); }
 
