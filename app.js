@@ -772,7 +772,7 @@ function bindPhotoRotations(){
   activeCleanups.push(()=>{events.abort();observer.disconnect();});
 }
 // Keep the source in the layout so the return animation can target its current position.
-function playExpandedVideo(box,media,trigger,source){
+function playExpandedVideo(box,media,trigger,source,restoreFocus){
   const dialog=document.createElement('dialog');
   dialog.className='expanded-player';
   dialog.setAttribute('aria-label',media.getAttribute('aria-label')||'Video player');
@@ -802,6 +802,8 @@ function playExpandedVideo(box,media,trigger,source){
   document.body.classList.add('lightbox-open');
   const carousel=box.closest('.project-carousel');
   carousel?.setAttribute('data-video-open','');
+  // Preserve return focus when switching to keyboard controls during playback.
+  dialog.addEventListener('keydown',()=>{restoreFocus=true;});
   dialog.showModal();
 
   function bounds(node){
@@ -826,7 +828,8 @@ function playExpandedVideo(box,media,trigger,source){
     dialog.close();
     dialog.remove();
     document.body.classList.remove('lightbox-open');
-    trigger.focus({preventScroll:true});
+    if(restoreFocus)trigger.focus({preventScroll:true});
+    else if(document.activeElement===trigger)trigger.blur(); // Native dialog focus restoration
   }
   function shrink(){
     if(closing)return;
@@ -874,13 +877,13 @@ function bindImageLightbox() {
   }
   enlargedImage.addEventListener('load',fitEnlarged,options);window.addEventListener('resize',fitEnlarged,options);
 
-  function open(box,trigger){
+  function open(box,trigger,restoreFocus){
     const media=zoomMedia(box);
     if(!media)return;
     const source=media.currentSrc||media.getAttribute('src')||media.dataset.src;
     if(!source)return;
     if(media.tagName==='VIDEO'){
-      dismissVideo=playExpandedVideo(box,media,trigger,source);
+      dismissVideo=playExpandedVideo(box,media,trigger,source,restoreFocus);
       return;
     }
     lastTrigger=trigger;
@@ -914,7 +917,7 @@ function bindImageLightbox() {
       trigger.innerHTML='<svg aria-hidden="true" width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="26" fill="rgba(16,16,19,.65)"/><path fill="white" d="M22 16L39 27L22 38Z"/></svg>';
     }
     box.append(trigger);
-    trigger.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();open(box,trigger);},options);
+    trigger.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();open(box,trigger,event.detail===0);},options);
   });
 
   enlargedImage.addEventListener('click',close,options);
