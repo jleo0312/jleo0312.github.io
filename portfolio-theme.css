@@ -1,19 +1,29 @@
 :root {
-  --surface: #929292;
+  --surface: #242426;
   --panel: #a6a6a6;
   --ink: #0c0c0c;
   --muted: #181818;
   --line: #707070;
   --blue: #00244a;
 }
+:root:not([data-tone]), :root[data-tone="dark"], :root[data-tone="dim"] {
+  color-scheme: dark;
+  --ink: #f5f5f6;
+  --muted: #d3d3d7;
+  --panel: #333336;
+  --line: #525256;
+  --blue: #a3d4ff;
+}
+:root[data-tone="dim"] { --ink: white; --muted: white; }
+:root[data-tone="medium"] { --ink: black; --muted: black; }
 body, .site-header, .skip { background: var(--surface); }
 .site-header { border-color: var(--line); }
 .site-header .nav-links a:not([aria-current="page"]) {
-  background: var(--panel);
-  color: var(--ink);
-  border-color: var(--line);
+  background: #c9c9cd;
+  color: #000;
+  border-color: #c9c9cd;
 }
-.site-header .nav-links a:not([aria-current="page"]):hover { background: #bababa; }
+.site-header .nav-links a:not([aria-current="page"]):hover { background: #bababa; color: black; }
 .about-section, .builder-section .section-copy, .builder-section .pair-caption,
 .builder-section.section-text .text-section, .builder-section.section-video > .content-section > p,
 .video-text-copy { background: var(--panel); }
@@ -22,3 +32,23 @@ body, .site-header, .skip { background: var(--surface); }
 .builder-section .section-copy p, .builder-section .pair-caption,
 .builder-section.section-text .text-section p, .builder-section.section-video > .content-section > p,
 .section-row.layout-above .section-copy p, .video-text-copy p { color: var(--muted); }
+
+.pill, .site-header .nav-links a[aria-current="page"],
+.header-linkedin, .carousel-arrow, .carousel-pause {
+  color: #000;
+  background: #ededf0;
+  border-color: #ededf0;
+}
+.pill:hover, .site-header .nav-links a[aria-current="page"]:hover,
+.header-linkedin:hover, .carousel-arrow:hover, .carousel-pause:hover {
+  background: #fff;
+  color: #000;
+}
+.preview-play, .preview-label, .photo-zoom-hint {
+  color: #000;
+  background: rgb(245 245 247 / 92%);
+}
+.carousel-dot:after { background: var(--line); }
+.carousel-dot[aria-current=true]:after { background: var(--ink); }
+.image-placeholder, .video-placeholder, .content-section .image-box, .media-carousel .image-box,
+.portrait-box, .hero-photo, .hobby-photo, .photo-text-row .photo-link { background-color: var(--panel); }

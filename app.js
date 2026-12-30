@@ -856,14 +856,25 @@ function bindImageLightbox() {
 }
 
 function cleanupActive() {activeCleanups.forEach(fn=>fn());activeCleanups=[];}
+function applyPortfolioBackground(value){
+  const color=/^#[0-9a-f]{6}$/i.test(value)?value:'#242426';
+  const [r,g,b]=color.slice(1).match(/../g).map(c=>{
+    const v=parseInt(c,16)/255;
+    return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+  });
+  const luminance=.2126*r+.7152*g+.0722*b;
+  const root=document.documentElement;
+  root.style.setProperty('--surface',color);
+  root.dataset.tone=luminance<.10?'dark':luminance<.179?'dim':luminance<.26?'medium':'light';
+}
+window.applyPortfolioBackground=applyPortfolioBackground;
 function displayPortfolio(input,key) {
   const carouselState=new Map(editorPreview&&key===currentPageKey?[...document.querySelectorAll('.media-carousel')].map(node=>[node.closest('[data-section-id]')?.dataset.sectionId,node.dataset.currentGroup||'0']):[]);
   cleanupActive();
   document.documentElement.style.setProperty('--viewport-width', document.documentElement.clientWidth+'px');
   currentData=Model.upgrade(input);currentPageKey=key;
   const data=currentData;
-  const background=data.website?.backgroundColor;
-  document.documentElement.style.setProperty('--surface',/^#[0-9a-f]{6}$/i.test(background)?background:'#929292');
+  applyPortfolioBackground(data.website?.backgroundColor);
   data.projects=list(data.projects).filter(p=>p&&p.slug&&(editorPreview||Model.isProjectPublic(p)&&(Model.professionalVisible(data)||Model.projectGallery(p)!=='professional'))).map(normalizeProject);
   settings=mergeSettings(window.legacyPortfolioSettings||{},data.website);
   if(Object.hasOwn(data,'siteIcon'))settings.identity.siteIcon=data.siteIcon;
