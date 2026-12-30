@@ -320,6 +320,8 @@ h1,h2,h3,.brand,.nav-links a,.footer-inner>span{overflow-wrap:anywhere}
   margin-right:auto;
   text-align:var(--section-text-align,left)!important;
 }
+/* Space stacked media and text, preserving manually positioned desktop panels. */
+.builder-section.section-video > .content-section > figure + p:not(.portfolio-positioned),
 .builder-section .pair-caption{
   margin-top:28px!important;
 }
