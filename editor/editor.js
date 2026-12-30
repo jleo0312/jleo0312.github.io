@@ -80,11 +80,61 @@ function removeBoxControl(){
  const match=(imagePath||textPath).match(/^projects\.(\d+)\./),project=match&&data.projects[Number(match[1])];
  return project&&['galleryGrid','highlights'].includes(section()?.type)?`<button class="danger" data-remove-project-card="${escape(project.slug)}">Remove box</button><p class="help">Removes this card from this section. The project and its media are kept. Undo restores the card.</p>`:'';
 }
+function setupBackground(panel){
+ const path='website.backgroundColor',fallback='#929292';
+ const wheel=panel.querySelector('#bg-wheel'),dot=wheel.firstElementChild;
+ const brightness=panel.querySelector('#bg-value'),hex=panel.querySelector('#bg-hex');
+ let h=0,s=0,v=1,editing=false;
+ function decode(color){
+  const [r,g,b]=color.slice(1).match(/../g).map(x=>parseInt(x,16)/255);
+  v=Math.max(r,g,b);
+  const d=v-Math.min(r,g,b);
+  s=v?d/v:0;
+  h=d?((v===r?(g-b)/d:v===g?2+(b-r)/d:4+(r-g)/d)+6)%6:0;
+ }
+ function paint(save){
+  const channel=n=>{
+   const k=(n+h)%6;
+   return Math.round(255*v*(1-s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0');
+  };
+  const color='#'+[5,3,1].map(channel).join('');
+  hex.value=color;
+  brightness.value=Math.round(v*255);
+  dot.style.left=(50+50*s*Math.sin(h*Math.PI/3))+'%';
+  dot.style.top=(50-50*s*Math.cos(h*Math.PI/3))+'%';
+  wheel.style.setProperty('--shade',1-v);
+  if(save&&get(path,fallback)!==color){
+   if(!editing)remember('Change portfolio background');
+   editing=true;
+   set(path,color);
+   $('#preview').contentDocument?.documentElement.style.setProperty('--surface',color);
+   mark();
+  }
+ }
+ function point(e){
+  const box=wheel.getBoundingClientRect(),x=(e.clientX-box.left)*2/box.width-1,y=(e.clientY-box.top)*2/box.height-1;
+  s=Math.min(1,Math.hypot(x,y));
+  h=(Math.atan2(x,-y)*3/Math.PI+6)%6;
+  paint(true);
+ }
+ wheel.onpointerdown=e=>{if(e.button!==0||!e.isPrimary)return;wheel.setPointerCapture(e.pointerId);point(e);};
+ wheel.onpointermove=e=>{if(wheel.hasPointerCapture(e.pointerId))point(e);};
+ wheel.onlostpointercapture=brightness.onchange=()=>{editing=false;};
+ brightness.oninput=()=>{v=brightness.value/255;paint(true);};
+ hex.onchange=()=>{
+  const value=hex.value.trim().replace(/^#/,'');
+  if(/^[0-9a-f]{6}$/i.test(value))decode('#'+value);
+  paint(true);editing=false;
+ };
+ panel.querySelector('#bg-reset').onclick=()=>{decode(fallback);paint(true);editing=false;};
+ const saved=get(path,fallback);
+ decode(/^#[0-9a-f]{6}$/i.test(saved)?saved:fallback);paint(false);
+}
 function inspector(){
  syncPanelButtons();
  const panel=$('#inspector'),info=M.pageInfo(data,key);
  if(mode==='site'){
-   panel.innerHTML=`<h2>Website settings</h2><details open><summary>Professional projects</summary>${plainField('Show professional projects','website.professional.show','checkbox',true)}<p class="help">Controls the Professional navigation button, homepage button, professional gallery, and professional project pages on the public website. Your work stays available in the editor. Publish to apply this setting to the website.</p></details>${mediaField('Website icon','siteIcon')}${Object.entries(defaults).filter(([group])=>group!=='professional').map(([group,fields])=>`<details ${group==='home'?'open':''}><summary>${{identity:'Name and browser titles',navigation:'Navigation',home:'Homepage text',gallery:'Personal gallery text',footer:'Footer',project:'Project labels',carousel:'Slideshow',messages:'Other messages'}[group]}</summary>${Object.entries(fields).filter(([name])=>name!=='siteIcon').map(([name,value])=>{const path=`website.${group}.${name}`,label=({linkedinLabel:'LinkedIn button text',linkedinUrl:'LinkedIn profile URL'})[name]||name.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());if(name==='linkedinUrl')return plainField(label,path,'url',value,'Leave blank to hide the LinkedIn button.');if(typeof value==='boolean')return plainField(label,path,'checkbox',value);if(name==='source')return select(label,path,[['selected','Selected projects'],['demo','Demo placeholders']],'selected');if(typeof value==='number')return range(label,path,1,30,value,' seconds');return plainField(label,path,'textarea',value);}).join('')}</details>`).join('')}`;return;
+   panel.innerHTML=`<h2>Website settings</h2><details open><summary>Portfolio background</summary><div id="bg-wheel" aria-hidden="true" style="position:relative;width:min(85%,190px);aspect-ratio:1;margin:16px auto;border-radius:50%;cursor:crosshair;touch-action:none;background:linear-gradient(rgb(0 0 0 / var(--shade)),rgb(0 0 0 / var(--shade))),radial-gradient(circle closest-side,white,transparent),conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"><i style="position:absolute;width:14px;height:14px;border:2px solid white;box-shadow:0 0 0 1px black;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none"></i></div><label class="field">Brightness<input type="range" min="0" max="255" id="bg-value"></label><label class="field">Hex color<input id="bg-hex" maxlength="7" spellcheck="false"></label><button type="button" class="wide" id="bg-reset">Reset to gray</button><p class="help">Applies to every page. Text stays dark, so choose a bright enough color.</p></details><details open><summary>Professional projects</summary>${plainField('Show professional projects','website.professional.show','checkbox',true)}<p class="help">Controls the Professional navigation button, homepage button, professional gallery, and professional project pages on the public website. Your work stays available in the editor. Publish to apply this setting to the website.</p></details>${mediaField('Website icon','siteIcon')}${Object.entries(defaults).filter(([group])=>group!=='professional'&&group!=='footer').map(([group,fields])=>`<details ${group==='home'?'open':''}><summary>${{identity:'Name and browser titles',navigation:'Navigation',home:'Homepage text',gallery:'Personal gallery text',footer:'Footer',project:'Project labels',carousel:'Slideshow',messages:'Other messages'}[group]}</summary>${Object.entries(fields).filter(([name])=>name!=='siteIcon').map(([name,value])=>{const path=`website.${group}.${name}`,label=({linkedinLabel:'LinkedIn button text',linkedinUrl:'LinkedIn profile URL'})[name]||name.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());if(name==='linkedinUrl')return plainField(label,path,'url',value,'Leave blank to hide the LinkedIn button.');if(typeof value==='boolean')return plainField(label,path,'checkbox',value);if(name==='source')return select(label,path,[['selected','Selected projects'],['demo','Demo placeholders']],'selected');if(typeof value==='number')return range(label,path,1,30,value,' seconds');return plainField(label,path,'textarea',value);}).join('')}</details>`).join('')}`;setupBackground(panel);return;
  }
  if(mode==='page'){
    panel.innerHTML=`<h2>${escape(info.title)}</h2>${info.project?projectFields(info.project):info.page?`${plainField('Page title',`pages.${data.pages.indexOf(info.page)}.title`)}${plainField('Page address',`pages.${data.pages.indexOf(info.page)}.slug`)}${plainField('Show in navigation',`pages.${data.pages.indexOf(info.page)}.showInNavigation`,'checkbox',false)}`:'<p>Choose a section to edit its content, or use Website settings for shared text and labels.</p>'}<hr><p class="help">The original editor fields remain available in Pages CMS.</p><button id="import-button">Import content backup</button>`;return;

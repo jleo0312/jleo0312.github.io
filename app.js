@@ -167,9 +167,6 @@ function renderShell() {
   if(nav&&!professional){professional=document.createElement('a');professional.dataset.nav='professional';nav.append(professional);}
   if(professional){professional.href=currentData?Model.professionalURL(currentData):'/?page=professional-projects';professional.textContent=settings.navigation.professional;professional.hidden=!currentData||!Model.professionalVisible(currentData)||!settings.navigation.professional;}
   setText('.skip', settings.navigation.skip);
-  setText('.footer-inner > :first-child', settings.footer.left);
-  setText('.footer-inner > :last-child', settings.footer.right);
-  document.querySelector('footer').hidden = !settings.footer.left && !settings.footer.right;
   const meta = document.querySelector('meta[name="description"]');
   if (meta) meta.content = settings.identity.description;
   const iconURL = safeURL(settings.identity.siteIcon) || safeURL('/favicon.svg');
@@ -865,6 +862,8 @@ function displayPortfolio(input,key) {
   document.documentElement.style.setProperty('--viewport-width', document.documentElement.clientWidth+'px');
   currentData=Model.upgrade(input);currentPageKey=key;
   const data=currentData;
+  const background=data.website?.backgroundColor;
+  document.documentElement.style.setProperty('--surface',/^#[0-9a-f]{6}$/i.test(background)?background:'#929292');
   data.projects=list(data.projects).filter(p=>p&&p.slug&&(editorPreview||Model.isProjectPublic(p)&&(Model.professionalVisible(data)||Model.projectGallery(p)!=='professional'))).map(normalizeProject);
   settings=mergeSettings(window.legacyPortfolioSettings||{},data.website);
   if(Object.hasOwn(data,'siteIcon'))settings.identity.siteIcon=data.siteIcon;
