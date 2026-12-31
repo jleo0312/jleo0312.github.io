@@ -80,17 +80,23 @@ body, .site-header, .skip { background: var(--surface); }
   max-height: none;
 }
 
-/* Reserve the top right for Home while the rest of the header scrolls away. */
+/* Keep gallery navigation together while the contact details scroll away. */
 .site-header .nav .nav-links:has([data-nav="home"]) {
   align-self: flex-start;
   padding-right: 54px;
   min-height: 44px;
 }
-.site-header .nav .nav-links a[data-nav="home"] {
+.site-header .nav .nav-links:has([data-nav="switch-gallery"]) {
+  min-width: 256px;
+}
+.site-header .nav .nav-links a:is([data-nav="home"], [data-nav="switch-gallery"]) {
+  --home-right: max(48px, calc(50% - 552px));
   position: fixed;
   top: max(16px, env(safe-area-inset-top));
-  right: max(48px, calc(50% - 552px));
   z-index: 8;
+}
+.site-header .nav .nav-links a[data-nav="home"] {
+  right: var(--home-right);
   width: 44px;
   height: 44px;
   padding: 0;
@@ -102,6 +108,8 @@ body, .site-header, .skip { background: var(--surface); }
   box-shadow: 0 2px 8px #0002;
 }
 .site-header .nav .nav-links a[data-nav="switch-gallery"] {
+  right: calc(var(--home-right) + 54px);
+  box-shadow: 0 2px 8px #0002;
   min-height: 44px;
   padding: 10px 18px;
   background: #ededf0;
@@ -111,12 +119,16 @@ body, .site-header, .skip { background: var(--surface); }
 .site-header .nav .nav-links a[data-nav]:hover { background: white; }
 .site-header .nav .nav-links a[data-nav]:focus-visible { outline: 3px solid #75baff; outline-offset: 3px; }
 @media (max-width: 800px) {
-  .site-header .nav .nav-links a[data-nav="home"] { right: 24px; }
+  .site-header .nav .nav-links a:is([data-nav="home"], [data-nav="switch-gallery"]) { --home-right: 24px; }
   .site-header .nav { flex-wrap: wrap; }
   .site-header .nav .header-identity, .site-header .nav > .brand { max-width: calc(100% - 54px); }
   .site-header .nav .nav-links:has([data-nav="home"]) { padding-right: 0; min-height: 0; }
   .site-header .nav .nav-links:has([data-nav="home"]:only-child) { position:absolute; }
-  .site-header .nav .nav-links:has([data-nav="switch-gallery"]) { flex-basis: 100%; justify-content: flex-start; }
+  .site-header .nav:has([data-nav="switch-gallery"]) {
+    padding-top: calc(max(16px, env(safe-area-inset-top)) + 56px);
+  }
+  .site-header .nav .nav-links:has([data-nav="switch-gallery"]) { position: absolute; min-width: 0; }
+  .site-header .nav:has([data-nav="switch-gallery"]) .header-identity { max-width: 100%; }
 }
 
 .header-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; max-width:100%; }
