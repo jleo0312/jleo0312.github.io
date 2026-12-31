@@ -130,7 +130,7 @@ function headerBrandText(value) {
   }).join('\n');
 }
 function alignHeaderContact() {
-  const brand=document.querySelector('.brand'),button=document.querySelector('.header-linkedin');
+  const brand=document.querySelector('.brand'),button=document.querySelector('.header-actions');
   if(!button||button.hidden)return null;
   button.style.removeProperty('transform');
   if(brand&&!brand.hidden&&brand.getClientRects().length){
@@ -165,19 +165,31 @@ function renderShell() {
   };
   setText('.brand', headerBrandText(settings.identity.brand));
   const brand=document.querySelector('.brand');
-  let contact=document.querySelector('.header-identity'),button=document.querySelector('.header-linkedin');
+  let contact=document.querySelector('.header-identity');
   const profile=linkedinURL(settings.identity.linkedinUrl),label=String(settings.identity.linkedinLabel||'').trim();
-  if(brand&&profile&&label){
+  const pdf=currentData?.resumePdf;
+  const resume=typeof pdf==='string'&&/^\/media\/[a-z0-9_-]+\.pdf$/i.test(pdf)?mediaURL(pdf):'';
+  const showContact=!!((profile&&label)||resume||editorPreview);
+  contact?.querySelector('.header-actions')?.remove();
+  if(brand&&showContact){
     if(!contact){contact=document.createElement('div');contact.className='header-identity';brand.before(contact);contact.append(brand);}
-    if(!button){
-      button=document.createElement('a');button.className='header-linkedin';button.target='_blank';button.rel='noopener noreferrer';contact.append(button);
-      button.addEventListener('click',event=>{
-        if(editorPreview){event.preventDefault();window.parent.postMessage({portfolioPreview:true,action:'show-contact-settings'},location.origin);}
+    const row=document.createElement('div');row.className='header-actions';contact.append(row);
+    function addLink(name,href,action,className){
+      const button=document.createElement('a');
+      button.className=className;
+      button.textContent=name+' ↗';
+      button.href=href||'#';
+      button.target='_blank';button.rel='noopener noreferrer';
+      button.setAttribute('aria-label',editorPreview?'Edit '+name:name+' (opens in a new tab)');
+      if(editorPreview)button.addEventListener('click',event=>{
+        event.preventDefault();window.parent.postMessage({portfolioPreview:true,action},location.origin);
       });
+      row.append(button);
     }
-    button.href=profile;button.textContent=label+' ↗';button.setAttribute('aria-label',label+' (opens in a new tab)');button.hidden=false;
-  }else if(button){button.hidden=true;button.style.removeProperty('transform');}
-  document.querySelector('.site-header')?.classList.toggle('has-contact-link',!!(profile&&label));
+    if(profile&&label)addLink(label,profile,'show-contact-settings','header-linkedin');
+    if(resume||editorPreview)addLink('Resume',resume,'show-resume-settings','header-resume');
+  }
+  document.querySelector('.site-header')?.classList.toggle('has-contact-link',showContact);
   document.querySelectorAll('.nav-links [data-nav]').forEach(link=>link.remove());
   setText('.skip', settings.navigation.skip);
   const meta = document.querySelector('meta[name="description"]');
