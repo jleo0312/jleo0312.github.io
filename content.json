@@ -2708,9 +2708,16 @@
       "photos": [],
       "sections": [
         {
+          "id": "section-86e959c1-beaa-477c-a014-c63e59abc518",
+          "type": "projectTitle",
+          "visible": true
+        },
+        {
           "id": "original-projectIntro",
           "type": "projectIntro",
-          "visible": true
+          "visible": true,
+          "separateTitle": true,
+          "spacingTop": 0
         },
         {
           "id": "section-96301aed-c688-4451-8fff-674dc5992603",
@@ -2820,7 +2827,7 @@
       "right": "Washington State University · Pullman, WA"
     },
     "home": {
-      "eyebrow": "MECHANICAL ENGINEERING · WASHINGTON STATE UNIVERSITY",
+      "eyebrow": "MECHANICAL ENGINEERING - WASHINGTON STATE UNIVERSITY",
       "headline": "Hi, I’m Josh.",
       "subheadline": "I like to build things.",
       "button": "My personal projects ↗",
@@ -2883,7 +2890,8 @@
     },
     "professional": {
       "show": true
-    }
+    },
+    "backgroundColor": "#242426"
   },
   "heroPhoto": "/media/2026-06-08_16-31-42_173.jpeg",
   "visualEditorVersion": 1,
@@ -3069,7 +3077,11 @@
     "enabled": true,
     "aspect": "tall",
     "focalX": 50,
-    "showCaption": true
+    "showCaption": true,
+    "width": 100,
+    "height": 520,
+    "padding": 0,
+    "margin": 33
   },
   "portraitImage": {
     "enabled": true,
@@ -3199,5 +3211,6 @@
   ],
   "professionalGalleryVersion": 1,
   "navigationBubblesVersion": 1,
-  "professionalSectionVersion": 1
+  "professionalSectionVersion": 1,
+  "resumePdf": "/media/resume-1a88e342-e212-430c-82f8-2cceb422025c.pdf"
 }
