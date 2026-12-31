@@ -140,7 +140,7 @@ function alignHeaderContact() {
   return button;
 }
 window.PortfolioContact={brandText:headerBrandText,align:alignHeaderContact};
-function renderGalleryNavigation(nav,data,info) {
+function renderGalleryNavigation(nav,info) {
   const home=document.createElement('a');
   home.dataset.nav='home';
   home.href='/';
@@ -149,14 +149,6 @@ function renderGalleryNavigation(nav,data,info) {
   if(info?.kind==='home')home.setAttribute('aria-current','page');
   home.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9"/></svg>';
   nav.append(home);
-  const personal=info?.kind==='gallery';
-  const professional=info?.page?.projectGallery==='professional';
-  if(!professional&&!(personal&&Model.professionalVisible(data)&&Model.professionalPage(data)))return;
-  const other=document.createElement('a');
-  other.dataset.nav='switch-gallery';
-  other.href=professional?galleryURL:Model.professionalURL(data);
-  other.textContent=professional?'Personal projects':'Professional projects';
-  nav.append(other);
 }
 function renderShell() {
   const setText = (selector, value) => {
@@ -964,7 +956,7 @@ function displayPortfolio(input,key) {
   } else app.innerHTML=`<section class="wrap intro">${textElement('h1','',settings.messages.notFound)}<a class="pill" href="${galleryURL}">${esc(settings.messages.backToProjects)}</a></section>`;
   document.querySelectorAll('[data-custom-nav]').forEach(n=>n.remove());
   const nav=document.querySelector('.nav-links');
-  renderGalleryNavigation(nav,data,info);
+  renderGalleryNavigation(nav,info);
   for(const page of data.pages||[])if(page.showInNavigation&&page.projectGallery!=='professional'){const link=document.createElement('a');link.dataset.customNav=page.slug;link.href='/?page='+encodeURIComponent(page.slug);link.textContent=page.title;nav.append(link);}
   if(nav)nav.style.display=nav.childElementCount?'':'none';
   app.removeAttribute('aria-busy');applyThumbnailControls(data);
