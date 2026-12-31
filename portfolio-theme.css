@@ -65,3 +65,8 @@ body, .site-header, .skip { background: var(--surface); }
   text-align: left;
   overflow-wrap: anywhere;
 }
+
+/* Keep the billet pair aligned even when the desktop video hits its height limit. */
+[data-section-id="section-2bb68f11-c9ad-4d0b-a6ee-6441c521c92f"] .media-pair :is(.video-frame video.media-video, .image-custom .image-box) {
+  max-height: none;
+}
