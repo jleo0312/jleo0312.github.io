@@ -470,7 +470,7 @@ function imageCSS(style = {}, fallbackFit = 'cover') {
   const width=number(style.width,widths[style.size]||100,10,100);
   const ratios={auto:'auto',square:'1 / 1',portrait:'4 / 5',tall:'3 / 4',landscape:'4 / 3',wide:'16 / 9'};
   const height=number(style.height,0,0,1200);
-  return `--photo-rotation:${photoRotation(style.rotation)};--image-width:${width}%;--image-height:${height?height+'px':'auto'};--image-ratio:${ratios[style.aspect]||'auto'};--image-fit:${choice(style.fit,['cover','contain'],fallbackFit)};--image-x:${number(style.focalX,50,0,100)}%;--image-y:${number(style.focalY,50,0,100)}%;--image-margin:${number(style.margin,0,0,120)}px;--image-padding:${number(style.padding,0,0,80)}px;--caption-align:${choice(style.captionAlignment,['left','center','right'],'left')}`;
+  return `--crop-zoom:${style.fit==='cover'?number(style.cropZoom,1,1,8):1};--photo-rotation:${photoRotation(style.rotation)};--image-width:${width}%;--image-height:${height?height+'px':'auto'};--image-ratio:${ratios[style.aspect]||'auto'};--image-fit:${choice(style.fit,['cover','contain'],fallbackFit)};--image-x:${number(style.focalX,50,0,100)}%;--image-y:${number(style.focalY,50,0,100)}%;--image-margin:${number(style.margin,0,0,120)}px;--image-padding:${number(style.padding,0,0,80)}px;--caption-align:${choice(style.captionAlignment,['left','center','right'],'left')}`;
 }
 function previewCSS(style={},fallbackFit='cover') {
   const inherited=style.enabled===false?{}:style,preview=style.previewStyle?.enabled===false?{}:style.previewStyle||{};
@@ -747,6 +747,16 @@ function applyThumbnailControls(data) {
   });
 }
 function photoRotation(value){return ((Math.round(number(value,0,-36000,36000)/90)*90)%360+360)%360;}
+// Scaling about the object-position point keeps both edges covered at every zoom.
+function applyPhotoCrop(image,rotation,zoom,x,y){
+  const offset=(v)=>(50-v)*(zoom-1)+'%';
+  if(rotation){
+    image.style.setProperty('transform',`translate(-50%,-50%) rotate(${rotation}deg) translate(${offset(x)},${offset(y)}) scale(${zoom}) scale(var(--photo-hover-scale,1))`,'important');
+  }else{
+    image.style.transformOrigin=x+'% '+y+'%';
+    image.style.scale=String(zoom);
+  }
+}
 function bindPhotoRotations(){
   const events=new AbortController(),observer=new ResizeObserver(entries=>entries.forEach(entry=>update(entry.target)));
   const photos=new Map();
@@ -758,12 +768,19 @@ function bindPhotoRotations(){
     image.classList.add('photo-rotated-image');
     const width=box.clientWidth,height=box.clientHeight;if(!width||!height)return;
     image.style.setProperty('width',(quarter?height:width)+'px','important');image.style.setProperty('height',(quarter?width:height)+'px','important');
-    image.style.setProperty('transform',`translate(-50%,-50%) rotate(${rotation}deg) scale(var(--photo-hover-scale,1))`,'important');
+    const css=getComputedStyle(box);
+    applyPhotoCrop(image,rotation,parseFloat(css.getPropertyValue('--crop-zoom'))||1,parseFloat(css.getPropertyValue('--image-x')),parseFloat(css.getPropertyValue('--image-y')));
   }
   app.querySelectorAll('[data-image-style]').forEach(frame=>{
-    const rotation=photoRotation(getComputedStyle(frame).getPropertyValue('--photo-rotation'));if(!rotation)return;
+    const rotation=photoRotation(getComputedStyle(frame).getPropertyValue('--photo-rotation'));if(!rotation&&!(parseFloat(getComputedStyle(frame).getPropertyValue('--crop-zoom'))>1))return;
     const box=frame.classList.contains('thumbnail')?frame:frame.querySelector(':scope > .image-box,:scope > .video-media-box');if(!box)return;
     const image=box.querySelector(':scope > img:not(.media-preview):not(.video-thumbnail)');if(!image)return;
+    const crop=getComputedStyle(frame);
+    const zoom=parseFloat(crop.getPropertyValue('--crop-zoom'))||1;
+    if(!rotation){
+      applyPhotoCrop(image,0,zoom,parseFloat(crop.getPropertyValue('--image-x')),parseFloat(crop.getPropertyValue('--image-y')));
+      return;
+    }
     const css=getComputedStyle(box),height=getComputedStyle(frame).getPropertyValue('--image-height').trim();
     const autoRatio=css.aspectRatio==='auto'&&css.flexGrow==='0'&&!frame.classList.contains('portfolio-positioned')&&(!height||height==='auto');
     photos.set(box,{image,rotation,autoRatio,maxHeight:getComputedStyle(image).maxHeight});
