@@ -54,3 +54,14 @@ body, .site-header, .skip { background: var(--surface); }
 .portrait-box, .hero-photo, .hobby-photo, .photo-text-row .photo-link { background-color: var(--panel); }
 
 .hero-photo, .portrait-box, .hobby-photo, .demo-thumbnail { border: 0; }
+
+.detail-heading > .project-description {
+  width: 100%;
+  max-width: 900px;
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: 16px;
+  background: var(--panel);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
