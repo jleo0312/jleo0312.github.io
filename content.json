@@ -2716,14 +2716,77 @@
           "id": "section-96301aed-c688-4451-8fff-674dc5992603",
           "type": "photoText",
           "visible": true,
-          "image": "",
           "heading": "",
-          "text": "",
+          "text": "I designed and 3D printed a two piece compression mold.",
+          "alt": "",
+          "imageStyle": {
+            "caption": "",
+            "showCaption": true,
+            "enabled": true,
+            "aspect": "tall",
+            "fit": "cover"
+          },
+          "caption": "",
+          "showCaption": true,
+          "image": "/media/myc2tlit-0v5rw-pasted-photo.webp",
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44,
+          "elements": []
+        },
+        {
+          "id": "section-e98f5dfd-6ebf-483e-938a-a81ad087f698",
+          "visible": true,
+          "heading": "",
+          "text": "Next, the mold gets filled with chopped tow carbon fiber and resin.\n\nI applied long strands across the diameter of the mold, because longer fibers distribute load better than short fibers.\n\nDemolding consists of heating the mold and flexing the part out.",
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44,
+          "elements": [],
+          "type": "mediaPair",
+          "items": [
+            {
+              "type": "image",
+              "src": "/media/myc2ugxv-3qgs1-pasted-photo.webp",
+              "alt": "",
+              "imageStyle": {
+                "enabled": true,
+                "aspect": "tall",
+                "fit": "cover",
+                "caption": "",
+                "showCaption": true
+              }
+            },
+            {
+              "id": "section-650273a7-44db-4f4d-a9bf-b0e45f06c888",
+              "type": "image",
+              "src": "/media/myc2ylbj-xkn3s-pasted-photo.webp",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "tall",
+                "enabled": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "section-0e308006-5d88-477d-9b93-b4b0045b1d90",
+          "type": "photoText",
+          "visible": true,
+          "image": "/media/myc2zz3m-q1mxx-pasted-photo.webp",
+          "heading": "",
+          "text": "Heres the finished product!\n\nIt looks great, and most importantly its indestructible. Seriously, nobody in the world could break this with their hands.",
           "caption": "",
           "showCaption": true,
           "imagePosition": "left",
           "imageWidth": 56,
-          "textWidth": 44
+          "textWidth": 44,
+          "imageStyle": {
+            "enabled": true,
+            "aspect": "tall",
+            "fit": "cover"
+          }
         },
         {
           "id": "original-projectEnd",
@@ -2732,7 +2795,7 @@
         }
       ],
       "useSections": true,
-      "description": "I wanted something I could hand to someone to show them the capabilities of carbon fiber. I decided on a thin puck saying \"Break Me!\"",
+      "description": "I wanted something I could hand to someone to show them the capabilities of carbon fiber. \nI decided on a thin puck saying \"Break Me!\"",
       "thumbnail": "/media/my1zrxzp-wosru-pasted-photo.png",
       "thumbnailStyle": {
         "enabled": true,
