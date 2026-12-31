@@ -160,12 +160,7 @@ function renderShell() {
     button.href=profile;button.textContent=label+' ↗';button.setAttribute('aria-label',label+' (opens in a new tab)');button.hidden=false;
   }else if(button){button.hidden=true;button.style.removeProperty('transform');}
   document.querySelector('.site-header')?.classList.toggle('has-contact-link',!!(profile&&label));
-  setText('[data-nav="about"]', settings.navigation.about);
-  setText('[data-nav="gallery"]', settings.navigation.gallery);
-  const nav=document.querySelector('.nav-links');
-  let professional=nav?.querySelector('[data-nav="professional"]');
-  if(nav&&!professional){professional=document.createElement('a');professional.dataset.nav='professional';nav.append(professional);}
-  if(professional){professional.href=currentData?Model.professionalURL(currentData):'/?page=professional-projects';professional.textContent=settings.navigation.professional;professional.hidden=!currentData||!Model.professionalVisible(currentData)||!settings.navigation.professional;}
+  document.querySelectorAll('.nav-links [data-nav]').forEach(link=>link.remove());
   setText('.skip', settings.navigation.skip);
   const meta = document.querySelector('meta[name="description"]');
   if (meta) meta.content = settings.identity.description;
@@ -544,7 +539,7 @@ function bindBuildWords(data) {
   function schedule() {
     clearTimeout(timer);
     if (visible && !note?.open && !document.hidden && !reducedMotion.matches) {
-      timer = setTimeout(advance, 2600);
+      timer = setTimeout(advance, 1600);
     }
   }
   function advance() {
@@ -557,7 +552,7 @@ function bindBuildWords(data) {
     const slide = (word, from, to) => word.animate([
       { visibility: 'visible', transform: 'translateY(' + from + 'px)' },
       { visibility: 'visible', transform: 'translateY(' + to + 'px)' }
-    ], { duration: 540, easing: 'cubic-bezier(.65,0,.25,1)' });
+    ], { duration: 350, easing: 'cubic-bezier(.65,0,.25,1)' });
     animations = [slide(previous, 0, -distance), slide(next, distance, 0)];
     schedule();
   }
@@ -788,88 +783,11 @@ function bindPhotoRotations(){
   });
   activeCleanups.push(()=>{events.abort();observer.disconnect();});
 }
-// Keep the source in the layout so the return animation can target its current position.
-function playExpandedVideo(box,media,trigger,source,restoreFocus){
-  const dialog=document.createElement('dialog');
-  dialog.className='expanded-player';
-  dialog.setAttribute('aria-label',media.getAttribute('aria-label')||'Video player');
-  dialog.innerHTML=`<style>
-    .expanded-player{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;overscroll-behavior:contain}
-    .expanded-player::backdrop{background:transparent}
-    .expanded-player video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;background:black}
-    .expanded-player button{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;color:white;background:#19191bbd;border:1px solid #ffffff50;appearance:none;padding:0;display:grid;place-items:center;cursor:pointer}
-  </style><video playsinline controls controlslist="nofullscreen"></video><button type="button" aria-label="Close video" autofocus><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4L18 18M18 4L4 18"/></svg></button>`;
-  const player=dialog.querySelector('video'),exit=dialog.querySelector('button');
-  player.muted=media.muted;
-  player.volume=media.volume;
-  if(media.poster)player.poster=media.poster;
-  else if(media.readyState>=2&&media.videoWidth){
-    // Show the tapped frame while the full player buffers.
-    try{
-      const frame=document.createElement('canvas');
-      const scale=Math.min(1,900/Math.max(media.videoWidth,media.videoHeight));
-      frame.width=media.videoWidth*scale;
-      frame.height=media.videoHeight*scale;
-      frame.getContext('2d').drawImage(media,0,0,frame.width,frame.height);
-      player.poster=frame.toDataURL('image/jpeg',0.85);
-    }catch{} // Cross-origin media can still play.
-  }
-  player.src=source;
-  document.body.append(dialog);
-  document.body.classList.add('lightbox-open');
-  const carousel=box.closest('.project-carousel');
-  carousel?.setAttribute('data-video-open','');
-  // Preserve return focus when switching to keyboard controls during playback.
-  dialog.addEventListener('keydown',()=>{restoreFocus=true;});
-  dialog.showModal();
-
-  function bounds(node){
-    const {left,top,width,height}=node.getBoundingClientRect();
-    return {left:left+'px',top:top+'px',width:width+'px',height:height+'px',borderRadius:getComputedStyle(node).borderRadius};
-  }
-  function animate(from,to,opening){
-    if(reducedMotion.matches||!player.animate)return null;
-    const timing={duration:opening?360:280,easing:'cubic-bezier(.22,.75,.25,1)'};
-    exit.animate([{opacity:opening?0:1},{opacity:opening?1:0}],{...timing,fill:'forwards'});
-    return player.animate([from,to],timing);
-  }
-  let motion=animate(bounds(box),bounds(player),true),closing=false;
-  function dispose(){
-    if(!dialog.isConnected)return;
-    closing=true;
-    motion?.cancel();
-    player.pause();
-    player.removeAttribute('src');
-    player.load();
-    carousel?.removeAttribute('data-video-open');
-    dialog.close();
-    dialog.remove();
-    document.body.classList.remove('lightbox-open');
-    if(restoreFocus)trigger.focus({preventScroll:true});
-    else if(document.activeElement===trigger)trigger.blur(); // Native dialog focus restoration
-  }
-  function shrink(){
-    if(closing)return;
-    closing=true;
-    player.pause();
-    const start=bounds(player);
-    motion?.cancel();
-    motion=animate(start,bounds(box),false);
-    if(motion)motion.finished.then(dispose,dispose);
-    else dispose();
-  }
-  exit.onclick=shrink;
-  dialog.oncancel=event=>{event.preventDefault();shrink();};
-  player.onended=shrink;
-  player.play().catch(()=>{}); // Native controls remain available if autoplay is blocked.
-  return dispose;
-}
-
 function bindImageLightbox() {
   if (editorPreview) return;
   const zoomMedia=box=>box.querySelector(':scope > video.media-preview')||box.querySelector(':scope > video:not(.video-thumbnail)')||
     box.querySelector(':scope > img.media-preview')||box.querySelector(':scope > img:not(.video-thumbnail)');
-  let dismissVideo;
+  let carousel=null;
   const boxes=[...app.querySelectorAll('.image-frame .image-box,.video-frame .video-media-box')].filter(box=>zoomMedia(box));
   app.querySelectorAll('.thumbnail > video.card-video-player').forEach(video=>boxes.push(video.parentElement));
   if(!boxes.length)return;
@@ -878,15 +796,18 @@ function bindImageLightbox() {
   const overlay=document.createElement('div');
   overlay.className='photo-lightbox';
   overlay.hidden=true;
-  overlay.innerHTML='<img class="photo-lightbox-image" alt="" hidden>';
+  overlay.innerHTML='<img class="photo-lightbox-image" alt="" hidden><video class="photo-lightbox-video" playsinline loop hidden></video>';
   document.body.append(overlay);
   const enlargedImage=overlay.querySelector('.photo-lightbox-image');
+  const player=overlay.querySelector('video');
+  player.style.pointerEvents='none';
   let lastTrigger=null;
   let rotation=0;
   function fitEnlarged(){
     if(overlay.hidden)return;
-    const enlarged=enlargedImage;
-    const {naturalWidth,naturalHeight}=enlarged;
+    const enlarged=player.hidden?enlargedImage:player;
+    const naturalWidth=enlarged.videoWidth||enlarged.naturalWidth;
+    const naturalHeight=enlarged.videoHeight||enlarged.naturalHeight;
     if(!naturalWidth||!naturalHeight)return;
     const quarter=rotation%180!==0,width=overlay.clientWidth-40,height=overlay.clientHeight-40;
     const scale=Math.min(1,(quarter?height:width)/naturalWidth,(quarter?width:height)/naturalHeight);
@@ -894,28 +815,51 @@ function bindImageLightbox() {
   }
   enlargedImage.addEventListener('load',fitEnlarged,options);window.addEventListener('resize',fitEnlarged,options);
 
-  function open(box,trigger,restoreFocus){
+  player.addEventListener('loadedmetadata',fitEnlarged,options);
+  player.addEventListener('resize',fitEnlarged,options);
+  overlay.style.cursor='zoom-out';
+
+  function open(box,trigger){
     const media=zoomMedia(box);
     if(!media)return;
     const source=media.currentSrc||media.getAttribute('src')||media.dataset.src;
     if(!source)return;
+    lastTrigger=trigger;
+    overlay.hidden=false;
+    document.body.classList.add('lightbox-open');
     if(media.tagName==='VIDEO'){
-      dismissVideo=playExpandedVideo(box,media,trigger,source,restoreFocus);
+      rotation=0;
+      carousel=box.closest('.project-carousel');
+      carousel?.setAttribute('data-video-open','');
+      player.style.width=player.style.height='';
+      player.muted=media.muted;
+      player.volume=media.volume;
+      player.hidden=false;
+      player.src=source;
+      player.play().catch(error=>{
+        if(error.name!=='AbortError'&&!player.hidden)close();
+      });
       return;
     }
-    lastTrigger=trigger;
     rotation=media.classList.contains('media-preview')?0:photoRotation(getComputedStyle(box.closest('[data-image-style]')).getPropertyValue('--photo-rotation'));
     enlargedImage.hidden=false;
     enlargedImage.src=source;
     enlargedImage.alt=media.alt||'Enlarged image';
-    overlay.hidden=false;
-    document.body.classList.add('lightbox-open');
     fitEnlarged();
   }
   function close(){
     if(overlay.hidden)return;
     overlay.hidden=true;
+    enlargedImage.hidden=true;
     enlargedImage.removeAttribute('src');
+    if(!player.hidden){
+      player.hidden=true;
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      carousel?.removeAttribute('data-video-open');
+      carousel=null;
+    }
     document.body.classList.remove('lightbox-open');
     lastTrigger?.focus({preventScroll:true});
   }
@@ -925,7 +869,7 @@ function bindImageLightbox() {
     const trigger=document.createElement('button');
     trigger.type='button';
     trigger.className='photo-zoom-trigger';
-    trigger.setAttribute('aria-label',box.querySelector(':scope > video')?'Play video in full screen':'Enlarge image');
+    trigger.setAttribute('aria-label',box.querySelector(':scope > video')?'Enlarge and loop video':'Enlarge image');
     trigger.innerHTML='<span class="photo-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"></path></svg></span>';
     const video=box.querySelector(':scope > video');
     if(video?.controls){
@@ -934,15 +878,15 @@ function bindImageLightbox() {
       trigger.innerHTML='<svg aria-hidden="true" width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="26" fill="rgba(16,16,19,.65)"/><path fill="white" d="M22 16L39 27L22 38Z"/></svg>';
     }
     box.append(trigger);
-    trigger.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();open(box,trigger,event.detail===0);},options);
+    trigger.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();open(box,trigger);},options);
   });
 
-  enlargedImage.addEventListener('click',close,options);
-  overlay.addEventListener('click',event=>{if(event.target===overlay)close();},options);
+  overlay.addEventListener('click',close,options);
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!overlay.hidden)close();},options);
   activeCleanups.push(()=>{
     events.abort();
-    dismissVideo?.();
+    lastTrigger=null;
+    close();
     overlay.remove();
     document.body.classList.remove('lightbox-open');
     boxes.forEach(box=>{box.classList.remove('photo-zoomable');box.querySelector(':scope > .photo-zoom-trigger')?.remove();});
@@ -982,12 +926,10 @@ function displayPortfolio(input,key) {
     app.innerHTML=renderStructured(data,key);
     if(info.project)document.querySelector('meta[name="description"]').content=info.project.description||'';
   } else app.innerHTML=`<section class="wrap intro">${textElement('h1','',settings.messages.notFound)}<a class="pill" href="${galleryURL}">${esc(settings.messages.backToProjects)}</a></section>`;
-  document.querySelector('[data-nav="about"]')?.setAttribute('aria-current',['home','about'].includes(key)?'page':'false');
-  document.querySelector('[data-nav="gallery"]')?.setAttribute('aria-current',key==='gallery'||info?.project&&Model.projectGallery(info.project)==='personal'?'page':'false');
-  document.querySelector('[data-nav="professional"]')?.setAttribute('aria-current',info?.page?.projectGallery==='professional'||info?.project&&Model.projectGallery(info.project)==='professional'?'page':'false');
   document.querySelectorAll('[data-custom-nav]').forEach(n=>n.remove());
   const nav=document.querySelector('.nav-links');
   for(const page of data.pages||[])if(page.showInNavigation&&page.projectGallery!=='professional'){const link=document.createElement('a');link.dataset.customNav=page.slug;link.href='/?page='+encodeURIComponent(page.slug);link.textContent=page.title;nav.append(link);}
+  if(nav)nav.style.display=nav.childElementCount?'':'none';
   app.removeAttribute('aria-busy');applyThumbnailControls(data);
   bindPhotoRotations();
   if(info&&window.PortfolioObjects){const objects=window.PortfolioObjects.mount({data,key,settings,model:Model,editing:editorPreview});activeCleanups.push(()=>objects.destroy());}
