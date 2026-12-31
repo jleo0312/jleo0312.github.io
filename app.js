@@ -155,7 +155,7 @@ function renderGalleryNavigation(nav,data,info) {
   const other=document.createElement('a');
   other.dataset.nav='switch-gallery';
   other.href=professional?galleryURL:Model.professionalURL(data);
-  other.textContent=professional?'Personal Projects':'Professional Projects';
+  other.textContent=professional?'Personal projects':'Professional projects';
   nav.append(other);
 }
 function renderShell() {
