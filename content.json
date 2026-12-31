@@ -42,7 +42,7 @@
       "slug": "waste-oil-powered-furnace",
       "thumbnail": "/media/muu64qqx-iq069-furnace-thumbnail.jpeg",
       "thumbnailAlt": "Waste oil powered furnace",
-      "description": "I built a crude wood powered furnace for the purpose of melting aluminum cans into pure ingots, for future projects. After the design failed, I switched to the power of oil.",
+      "description": "I built a crude wood powered furnace for the purpose of melting aluminum cans into pure ingots, for future projects. \nAfter the design failed, I switched to the power of oil.",
       "video": "/media/testing flame.mp4",
       "previewVideo": "/media/furnace-1080p60-under25mb.mp4",
       "thumbnailMotion": "hover",
@@ -71,7 +71,15 @@
             "enabled": false
           },
           "loop": false,
-          "muted": false
+          "muted": false,
+          "elements": [
+            {
+              "id": "text:projects/waste-oil-powered-furnace/description",
+              "x": 0,
+              "y": 13.11076355604886,
+              "width": 100
+            }
+          ]
         },
         {
           "id": "furnace-first-design-photo-text",
@@ -80,7 +88,15 @@
           "image": "/media/oil-burner-aluminum-ingots.webp",
           "alt": "Aluminum ingots cast from recycled cans.",
           "imagePosition": "left",
-          "text": "Heres a pic of some ingots.\n\nThe first prototype was wood powered. I cut the top off a propane tank, welded in a square tube, and used an air mattress inflator to supply forced air.\n\nWhen the inflator melted, I decided it was time to upgrade."
+          "text": "Heres a pic of some ingots.\n\nThe first prototype was wood powered. I cut the top off a propane tank, welded in a square tube, and used an air mattress inflator to supply forced air.\n\nWhen the inflator melted, I decided it was time to upgrade.",
+          "elements": [
+            {
+              "id": "image:projects/waste-oil-powered-furnace/sections/furnace-first-design-photo-text/imageStyle",
+              "x": 0,
+              "y": 0,
+              "width": 53.63358727275786
+            }
+          ]
         },
         {
           "id": "furnace-first-design-videos",
@@ -289,7 +305,7 @@
           "id": "section-78094a67-b0fb-4e02-9613-b12468bbb9b2",
           "visible": true,
           "heading": "",
-          "text": "I yielded 8.901kg of aluminum. \n\nJust for fun, I calculated how much energy it took to melt 1.927kg of aluminum. (I learned how to do this in physics class!)\n\n1.893 mega joules!\nThat's roughly the same amount of energy as a 3500lb car falling from a 40 story building.\n\nAlso, I decided to calculate how much horsepower the furnace was producing. I got 1.41 horsepower, however that only accounts for the energy it took to melt 1.927kg. It doesn't account for heat energy to the crucible, and the enormous amount of heat lost to the environment. \n\nI plan on calculating more accurately in the future, and I bet its atleast triple that 1.41 horsepower.",
+          "text": "I yielded 8.9kg of aluminum. \n\nJust for fun, I calculated how much energy it took to melt 1.93kg of aluminum. \n(I learned how to do this in physics class!)\n\n1.89 mega joules!\nThat's roughly the same amount of energy as a 3500lb car falling from a 40 story building.\n\nAlso, I decided to calculate how much horsepower the furnace was producing. I got 1.41 horsepower, however that only accounts for the energy it took to melt 1.927kg. It doesn't account for heat energy to the crucible, and the enormous amount of heat lost to the environment. \n\nI plan on calculating more accurately in the future, and I bet its atleast triple that 1.41 horsepower.",
           "imagePosition": "left",
           "imageWidth": 56,
           "textWidth": 44,
@@ -311,14 +327,15 @@
           "items": [
             {
               "type": "image",
-              "src": "/media/my95o8k6-k1p68-pasted-photo.png",
+              "src": "/media/myb9wv4s-8agsx-pasted-photo.png",
               "alt": "",
               "imageStyle": {
                 "caption": "",
                 "showCaption": true,
                 "enabled": true,
                 "aspect": "tall",
-                "height": 0
+                "height": 0,
+                "fit": "cover"
               }
             },
             {
@@ -336,6 +353,147 @@
           ]
         },
         {
+          "id": "section-d645136a-636b-4759-bc76-0672fedde056",
+          "type": "mediaPair",
+          "visible": true,
+          "items": [
+            {
+              "id": "section-de2d0640-742e-4ec7-a314-15fe59dbc2bd",
+              "type": "image",
+              "src": "",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "tall",
+                "enabled": true,
+                "previewVideo": "/media/myba86q8-cwsyx-green-flame.mp4",
+                "previewBehavior": "controls",
+                "height": 0,
+                "cropZoom": 1.0770021490471426,
+                "focalX": 14.554498765646853,
+                "focalY": 38.94173086620916
+              }
+            },
+            {
+              "id": "section-ca978c2e-2ce2-445c-8f94-e49dbd37019b",
+              "type": "image",
+              "src": "",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "tall",
+                "enabled": true,
+                "previewVideo": "/media/myba888w-mqgli-closeup-of-copper-melting.mp4",
+                "previewBehavior": "controls",
+                "height": 0,
+                "cropZoom": 1.1367023845502833,
+                "focalX": 9.549033970388775,
+                "focalY": 45.60883676096583
+              }
+            }
+          ],
+          "text": "First copper run.\n\nFurnace worked great, took around 15 minutes to fully melt.\n"
+        },
+        {
+          "id": "section-896feec9-ea11-4ecb-8550-55b910be8bff",
+          "visible": true,
+          "text": "Worked too good. \n\nMelted the steel crucible, mixing the spilt copper with aluminum left from previous runs.\n\nI accidentally made bronze!",
+          "elements": [],
+          "type": "mediaPair",
+          "items": [
+            {
+              "id": "section-79b79e2d-f5bb-467a-ae18-a856fc753bb9",
+              "type": "image",
+              "src": "/media/mybaatcb-x5542-crucible-with-melted-bronze.jpg",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "tall",
+                "enabled": true,
+                "height": 0,
+                "cropZoom": 1.1755384211033022,
+                "focalX": 25.13639208819971,
+                "focalY": 67.9555804268887
+              }
+            },
+            {
+              "id": "section-aa22c493-e15c-4afb-bb8d-6ddd966e6286",
+              "type": "image",
+              "src": "/media/mybaavk4-jaigv-bottom-of-crucible-melted-with-bronze.jpg",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "tall",
+                "enabled": true,
+                "height": 0,
+                "cropZoom": 1.4754481261031072,
+                "focalX": 48.95344793772049,
+                "focalY": 57.58749969341943
+              }
+            },
+            {
+              "id": "section-41be9e2a-514a-464c-bbf7-572537ed06bd",
+              "type": "image",
+              "src": "/media/mybab10j-2e5bc-bronze-aftermath.jpg",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "tall",
+                "enabled": true,
+                "height": 0,
+                "cropZoom": 1.1924989228818375,
+                "focalX": 39.260535279315874,
+                "focalY": 74.16257408109516
+              }
+            }
+          ]
+        },
+        {
+          "id": "section-f8fb6355-2611-4120-904f-eae673cf1790",
+          "type": "mediaPair",
+          "visible": true,
+          "items": [
+            {
+              "id": "section-6ef4c1c2-2c17-4548-80c0-240d2896a057",
+              "type": "image",
+              "src": "/media/mybadp1t-jmnj8-bronze-stuff.jpg",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "tall",
+                "enabled": true,
+                "height": 0,
+                "cropZoom": 1.240104281654137,
+                "focalX": 40.831312592615866,
+                "focalY": 100
+              }
+            },
+            {
+              "id": "section-f18a0e23-c995-43aa-bb8f-706651f3fed0",
+              "type": "image",
+              "src": "/media/mybadqmz-mpcg3-pool-cut-in-half.jpg",
+              "alt": "",
+              "imageStyle": {
+                "fit": "cover",
+                "aspect": "tall",
+                "enabled": true,
+                "height": 0,
+                "caption": "The pool of bronze that formed in the furnace, cut in half.\n",
+                "showCaption": true
+              }
+            }
+          ],
+          "text": "Pretty stuff.\n\nThis accident got me curious into making alloys. Stay tuned.",
+          "elements": [
+            {
+              "id": "text:projects/waste-oil-powered-furnace/sections/section-f8fb6355-2611-4120-904f-eae673cf1790/text",
+              "x": 8.670097371474698,
+              "y": 72.88757995167863,
+              "width": 82.6598052570506
+            }
+          ]
+        },
+        {
           "id": "section-949bd8b7-d07b-4641-bf70-883b402a857e",
           "type": "spacer",
           "visible": true
@@ -344,8 +502,21 @@
           "id": "section-a2481c76-20fa-4867-b180-4a3debcc4ee7",
           "type": "text",
           "visible": true,
-          "text": "- Waste oil burner assemblies\n- Optimizing combustion of oil\n- Iterative prototyping and design improvement",
+          "text": "- Optimizing combustion of liquid fuel.\n- Making something work, then making it better.\n",
           "heading": "What did I learn?"
+        },
+        {
+          "id": "section-70d29486-9d66-4fc1-a7d2-f1a3c3857421",
+          "type": "photoText",
+          "visible": true,
+          "image": "",
+          "heading": "",
+          "text": "",
+          "caption": "",
+          "showCaption": true,
+          "imagePosition": "left",
+          "imageWidth": 56,
+          "textWidth": 44
         },
         {
           "id": "section-5b348502-f7aa-4217-a2fa-1a819c500411",
@@ -2883,7 +3054,9 @@
     "/media/my3aczo2-rkutl-microsoftteams-video--4-.mp4": "/media/my3aczo2-rkutl-microsoftteams-video--4-.mp4-first-frame.jpg",
     "/media/my95fj4n-8f6f1-microsoftteams-video--5-.mp4": "/media/my95fj4n-8f6f1-microsoftteams-video--5-.mp4-first-frame.jpg",
     "/media/my95ijnt-60oe7-microsoftteams-video--6-.mp4": "/media/my95ijnt-60oe7-microsoftteams-video--6-.mp4-first-frame.jpg",
-    "/media/my95l0ls-orbx5-microsoftteams-video--7-.mp4": "/media/my95l0ls-orbx5-microsoftteams-video--7-.mp4-first-frame.jpg"
+    "/media/my95l0ls-orbx5-microsoftteams-video--7-.mp4": "/media/my95l0ls-orbx5-microsoftteams-video--7-.mp4-first-frame.jpg",
+    "/media/myba86q8-cwsyx-green-flame.mp4": "/media/myba86q8-cwsyx-green-flame.mp4-first-frame.jpg",
+    "/media/myba888w-mqgli-closeup-of-copper-melting.mp4": "/media/myba888w-mqgli-closeup-of-copper-melting.mp4-first-frame.jpg"
   },
   "projectAliases": {
     "3-piece-compression-mold-2": "3-piece-compression-mold",
