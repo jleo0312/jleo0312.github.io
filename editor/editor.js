@@ -284,6 +284,23 @@ function mediaPanel(open){
  if(ready)$('#preview').contentWindow.postMessage({portfolioEditor:true,action:'media-mode',open:mediaOpen},location.origin);
 }
 function validMediaSlot(path){return typeof path==='string'&&!!$('#preview').contentWindow.PortfolioObjects?.current?.images?.has(path);}
+// Apply portrait framing only on first placement. Keep replacements and custom frames intact.
+function setMediaSource(target,src){
+ if(src&&!get(target)&&!mediaVideo(src)&&!/[.]gif(?:[?#]|$)/i.test(src)){
+  const path=target==='heroPhoto'?'heroImage':target==='portrait'?'portraitImage':
+   target.endsWith('.thumbnail')?target.replace(/\.thumbnail$/,'.thumbnailStyle'):
+   target.replace(/\.(src|image|photo)$/,'.imageStyle');
+  if(path!==target){
+   const slot=M.mediaPaths(data,path),style=get(path)||{};
+   const presetSquare=target.includes('.items.')&&style.aspect==='square'&&style.enabled==null;
+   if(slot.imageSrcPath===target&&!slot.primaryVideo&&!get(slot.videoSrcPath)&&!style.height&&(!style.aspect||presetSquare)){
+    set(path+'.aspect','tall');
+    if(!style.fit)set(path+'.fit','cover');
+   }
+  }
+ }
+ set(target,src);
+}
 function setVideoDefault(target,motionPath,motion='controls'){
  // Project settings can upload a preview without passing a separate motion field.
  const card=target.match(/^(projects\.\d+)\.previewVideo$/);
@@ -300,7 +317,7 @@ function placeMedia(src,path=imagePath){
   // Keep replaced files in the tray for reuse, even when their last box changes.
   const owner=mediaOwner();for(const previous of [get(slot.imageSrcPath,slot.fallbackImage),get(slot.videoSrcPath)])keepMedia(owner,previous);
   if(item.type==='video'){set(slot.videoSrcPath,src);set(slot.imageSrcPath,'');setVideoDefault(slot.videoSrcPath,slot.motionPath);}
-  else{set(slot.imageSrcPath,src);set(slot.videoSrcPath,'');set(slot.motionPath,'still');}
+  else{setMediaSource(slot.imageSrcPath,src);set(slot.videoSrcPath,'');set(slot.motionPath,'still');}
  });if(phone.matches){switchPanel('preview');return;}mediaTray.report('Media placed. Drag it back to this panel to empty the box.');
 }
 function removeTrayMedia(src){
@@ -585,7 +602,7 @@ async function upload(file,options=null){
   const stableSingleMedia=new Blob([await file.arrayBuffer()],{type:file.type});
   if(options?.guard&&!options.guard()){status('The draft changed while pasting. Select the photo box and paste again. Existing media is unchanged.');return;}
   assets.set(path,{blob:stableSingleMedia,url:URL.createObjectURL(stableSingleMedia)});const posterPath=path+'-first-frame.jpg';if(result.poster)assets.set(posterPath,{blob:result.poster,url:URL.createObjectURL(result.poster)});
-  mutate(()=>{set(target,path);if(result.poster){data.videoPosters||={};data.videoPosters[path]=posterPath;}setVideoDefault(target,motionPath,file.type==='image/gif'||/\.gif$/i.test(file.name)?'loop':motion||'controls');});
+  mutate(()=>{setMediaSource(target,path);if(result.poster){data.videoPosters||={};data.videoPosters[path]=posterPath;}setVideoDefault(target,motionPath,file.type==='image/gif'||/\.gif$/i.test(file.name)?'loop':motion||'controls');});
   if(result.converted)status('Photo added to draft · HEIC converted to JPEG.');
   else if(result.posterUnavailable)status('Video added to draft. This browser could not create its thumbnail; add a Photo / thumbnail if the first frame looks blank.');
   else if(options?.photoPaste)status('Photo pasted into draft · not published');
@@ -630,7 +647,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.library){mediaTargetMotionPath=b.dataset.videoMotion||'';mediaLibrary(b.dataset.library,b.dataset.mediaType);}
  if(b.dataset.clear)mutate(()=>set(b.dataset.clear,''));
  if(b.dataset.preset)mutate(()=>set(b.dataset.preset,Number(b.dataset.value)));
- if(b.dataset.chooseMedia){mutate(()=>{set(mediaTarget,b.dataset.chooseMedia);setVideoDefault(mediaTarget,mediaTargetMotionPath,/\.gif(?:[?#]|$)/i.test(b.dataset.chooseMedia)?'loop':'controls');});mediaTargetMotionPath='';$('#media-dialog').close();}
+ if(b.dataset.chooseMedia){mutate(()=>{setMediaSource(mediaTarget,b.dataset.chooseMedia);setVideoDefault(mediaTarget,mediaTargetMotionPath,/\.gif(?:[?#]|$)/i.test(b.dataset.chooseMedia)?'loop':'controls');});mediaTargetMotionPath='';$('#media-dialog').close();}
  if(b.dataset.device){device=Number(b.dataset.device);document.querySelectorAll('[data-device]').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));fitPreview();}
  if(b.dataset.action){const index=Number(b.dataset.index),action=b.dataset.action;imagePath='';textPath='';mutate(()=>{if(action==='up'||action==='down')M.reorder(data,key,index,index+(action==='up'?-1:1));if(action==='duplicate')selected=M.duplicateSection(data,key,index).id;if(action==='delete')M.deleteSection(data,key,index);if(action==='hide')sectionList()[index].visible=sectionList()[index].visible===false;});}
  if(b.id==='import-button')$('#import-content').click();
