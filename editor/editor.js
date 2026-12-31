@@ -589,7 +589,7 @@ function restoreSaved(record){
  restoreEdit({...record,data:saved});
  history=normalizeHistory(record.history);future=normalizeHistory(record.future);
  if(saved.futureProjectsRepairVersion!==1){history.push({data:saved,key:record.key||'gallery',time:Date.now(),label:'Before repairing future projects'});history=history.slice(-HISTORY_LIMIT);}
- baseData=clone(record.baseData||record.data);dirty=!!record.dirty;device=phone.matches?390:[390,768,1200].includes(record.device)?record.device:1200;
+ baseData=clone(record.baseData||record.data);dirty=!!record.dirty;device=phone.matches?390:[390,1200].includes(record.device)?record.device:1200;
  for(const item of record.assets||[]){if(typeof item.path==='string'&&item.blob instanceof Blob){const previous=assets.get(item.path);if(previous)URL.revokeObjectURL(previous.url);assets.set(item.path,{blob:item.blob,url:URL.createObjectURL(item.blob)});}}
  draftMissingAssets=Array.isArray(record.missingAssets)?record.missingAssets.slice():[];draftSavedTime=Number(record.time)||0;updateUndo();updateDraftStatus();
 }
