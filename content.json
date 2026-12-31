@@ -279,7 +279,7 @@
               "alt": "",
               "imageStyle": {
                 "fit": "cover",
-                "aspect": "auto",
+                "aspect": "tall",
                 "enabled": true,
                 "previewVideo": "/media/my95ijnt-60oe7-microsoftteams-video--6-.mp4",
                 "previewBehavior": "controls",
@@ -293,7 +293,7 @@
               "alt": "",
               "imageStyle": {
                 "fit": "cover",
-                "aspect": "auto",
+                "aspect": "tall",
                 "enabled": true,
                 "height": 0
               }
