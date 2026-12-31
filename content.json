@@ -506,19 +506,6 @@
           "heading": "What did I learn?"
         },
         {
-          "id": "section-70d29486-9d66-4fc1-a7d2-f1a3c3857421",
-          "type": "photoText",
-          "visible": true,
-          "image": "",
-          "heading": "",
-          "text": "",
-          "caption": "",
-          "showCaption": true,
-          "imagePosition": "left",
-          "imageWidth": 56,
-          "textWidth": 44
-        },
-        {
           "id": "section-5b348502-f7aa-4217-a2fa-1a819c500411",
           "type": "spacer",
           "visible": true
