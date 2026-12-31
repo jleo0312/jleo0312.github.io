@@ -580,9 +580,14 @@ function renderHobbies(data) {
   const hobbies=Array.from({length:3},(_,i)=>list(data.hobbies)[i]||{});
   return `<section class="wrap hobbies-section">${textElement('h2','',settings.home.hobbiesTitle)}${textElement('p','hobbies-intro',data.hobbiesIntro)}<div class="hobbies-grid">${hobbies.map((hobby,i)=>`<article class="hobby-card hobby-position-${choice(hobby.imageStyle?.position,['left','right','above','below'],'above')}">${photoFrame(hobby.photo,hobby.alt||hobby.title,hobby.imageStyle||{},{boxClass:'hobby-photo',path:`hobbies.${i}.imageStyle`})}<div class="hobby-copy">${textElement('h3','',hobby.title)}${textElement('p','',hobby.text)}</div></article>`).join('')}</div></section>`;
 }
-function projectIntro(project,data) {
+function projectIntro(project,data,part='both') {
   const description=project.description??project.summary??'';
-  return `${settings.project.back?`<a class="text-link back" href="${projectGalleryURL(data,project)}">${esc(settings.project.back)}</a>`:''}<div class="detail-heading"><h1>${esc(project.title)}</h1>${textElement('p','page-subtitle project-description',description)}</div>`;
+  const back=settings.project.back?`<a class="text-link back" href="${projectGalleryURL(data,project)}">${esc(settings.project.back)}</a>`:'';
+  const heading=`<h1>${esc(project.title)}</h1>`;
+  if(part==='title')return back+heading;
+  const body=textElement('p','page-subtitle project-description',description);
+  if(part==='description')return `<div class="detail-heading">${body}</div>`;
+  return `${back}<div class="detail-heading">${heading}${body}</div>`;
 }
 function renderVideo(src,poster,style={},path='',className='section-video',options={}) {
   if(!media(src)&&!editorPreview&&style.poster==null)return '';
@@ -692,7 +697,8 @@ function renderSection(section,ctx,index) {
       }
       html=`<section class="wrap gallery-list" data-project-section="${placement}"><div class="project-grid">${projects.map(card).join('')}</div></section>`;break;
     }
-    case 'projectIntro':if(project)html=projectIntro(project,data);break;
+    case 'projectTitle':if(project)html=projectIntro(project,data,'title');break;
+    case 'projectIntro':if(project)html=projectIntro(project,data,section.separateTitle?'description':'both');break;
     case 'projectVideo':if(project)html=projectVideo(project,data);break;
     case 'projectPhoto': {const photo=Model.photoSource(data,info.key,section);if(photo)html=renderPhotoText(section,ctx,`projects.${data.projects.indexOf(project)}.photos.${project.photos.indexOf(photo)}.imageStyle`,photo);break;}
     case 'projectThumbnail':if(project)html=renderPhotoText({...section,image:project.thumbnail,alt:project.thumbnailAlt||project.title,imageStyle:{...project.thumbnailStyle,previewVideo:project.previewVideo,previewStyle:project.previewStyle,previewBehavior:project.thumbnailMotion},showCaption:project.thumbnailStyle?.showCaption},ctx,`projects.${data.projects.indexOf(project)}.thumbnailStyle`);break;

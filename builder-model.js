@@ -3,7 +3,7 @@
   'use strict';
   const clone = value => JSON.parse(JSON.stringify(value));
   const id = () => 'section-' + (root.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2));
-  const types = { hero:'Homepage introduction', about:'About me', hobbies:'Hobbies', highlights:'Project highlights', galleryIntro:'Gallery introduction', galleryGrid:'Project gallery', projectIntro:'Project introduction', projectVideo:'Project video', projectPhoto:'Project photo', projectThumbnail:'Project cover photo', projectEnd:'Project footer', photoText:'Photo and text', text:'Text box', heading:'Heading', video:'Video / GIF', videoText:'Video + text', mediaPair:'Media row', mediaCarousel:'Photo / video carousel', spacer:'Spacer' };
+  const types = { hero:'Homepage introduction', about:'About me', hobbies:'Hobbies', highlights:'Project highlights', galleryIntro:'Gallery introduction', galleryGrid:'Project gallery', projectTitle:'Project title', projectIntro:'Project introduction', projectVideo:'Project video', projectPhoto:'Project photo', projectThumbnail:'Project cover photo', projectEnd:'Project footer', photoText:'Photo and text', text:'Text box', heading:'Heading', video:'Video / GIF', videoText:'Video + text', mediaPair:'Media row', mediaCarousel:'Photo / video carousel', spacer:'Spacer' };
   const numeric = (value, fallback, min, max) => value != null && value !== '' && Number.isFinite(Number(value)) ? Math.max(min, Math.min(max, Number(value))) : fallback;
   const hash = text => [...String(text)].reduce((n,c)=>((n*31+c.charCodeAt(0))>>>0),0).toString(36);
   function upgrade(input) {
@@ -104,6 +104,23 @@
     if(info?.project && custom) {
       const missing=(info.project.photos||[]).filter(photo=>!values.some(s=>s.type==='projectPhoto'&&s.sourceId===photo.id));
       if(missing.length) {values=values.slice();const end=values.findIndex(s=>s.type==='projectEnd');values.splice(end<0?values.length:end,0,...missing.map(photo=>({id:'legacy-'+photo.id,type:'projectPhoto',sourceId:photo.id,visible:true})));}
+    }
+    // Split legacy introductions once, when the editor adopts the layout.
+    // Keep the flag even if the user later deletes the title.
+    if(materialize && info.project && values.some(s=>s.type==='projectIntro'&&!s.separateTitle)){
+      values=values.flatMap(s=>{
+        if(s.type!=='projectIntro'||s.separateTitle)return [s];
+        const title={id:id(),type:'projectTitle',visible:s.visible!==false,
+          contentWidth:s.contentWidth,textAlign:s.textAlign,spacingTop:s.spacingTop};
+        const keys=new Set(['text:website/project/back','text:projects/'+(info.project.id||info.project.slug)+'/title']);
+        if(s.elements){
+          title.elements=s.elements.filter(e=>keys.has(e.id));
+          s.elements=s.elements.filter(e=>!keys.has(e.id));
+        }
+        s.separateTitle=true;
+        s.spacingTop=0;
+        return [title,s];
+      });
     }
     if(materialize){target.sections=values;target.useSections=true;}
     return values;
@@ -277,7 +294,7 @@
   }
   function simpleProject(project){
     if(project.description||(project.photos||[]).length)return false;
-    const content=(project.sections||[]).filter(section=>!['projectIntro','projectEnd','spacer'].includes(section.type));
+    const content=(project.sections||[]).filter(section=>!['projectTitle','projectIntro','projectEnd','spacer'].includes(section.type));
     return content.every(section=>!section.text&&!section.heading&&!(section.textBoxes||[]).some(box=>box.text))&&(content.length===0||content.length===1&&(content[0].type==='projectVideo'||content[0].type==='mediaPair'&&content[0].items?.length===1));
   }
   function matchingProject(projects,candidate){

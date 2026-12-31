@@ -20,7 +20,22 @@ function restoreEdit(record){
 function remember(label=''){history.push(captureEdit(label));if(history.length>HISTORY_LIMIT)history.shift();future=[];updateUndo();}
 function updateUndo(){$('#undo').disabled=!history.length;$('#redo').disabled=!future.length;}
 function mutate(fn){remember();fn();mark();renderAll();}
-function sectionList(){return M.sections(data,key,true);}
+function sectionList(){
+ const project=M.pageInfo(data,key)?.project,previous=project?.sections;
+ const sections=M.sections(data,key,true);
+ // An older saved selection can point one row too early after splitting.
+ if(previous&&previous!==sections&&project.useSections){
+  const base='projects.'+data.projects.indexOf(project)+'.sections.';
+  const remap=path=>{
+   if(!path?.startsWith(base))return path;
+   const suffix=path.slice(base.length),old=previous[Number(suffix.split('.')[0])];
+   const index=old?sections.findIndex(s=>s.id===old.id):-1;
+   return index<0?'':base+index+suffix.slice(suffix.indexOf('.'));
+  };
+  imagePath=remap(imagePath);textPath=remap(textPath);
+ }
+ return sections;
+}
 function section(){return sectionList().find(s=>s.id===selected);}
 function sectionLabel(s){return s.type==='mediaPair'&&s.autoBalance?'Balanced media grid':s.type==='galleryGrid'?(s.projectSection==='future'?'Future projects':'Main gallery'):s.type==='mediaPair'&&[2,3].includes(s.items?.length)?(s.items.length===2?'Double media + text':'Triple media + text'):M.types[s.type]||'Section';}
 let menuSection='',layoutSection='',layoutPage='';
@@ -151,7 +166,8 @@ function inspector(){
   case 'highlights':fields=plainField('Heading','website.home.highlightsTitle','text',defaults.home.highlightsTitle)+plainField('Gallery link text','website.home.galleryLink','text',defaults.home.galleryLink)+range('Seconds between slides','website.carousel.seconds',1,30,2.5,' seconds')+'<p class="help">Homepage highlights use Main gallery projects. Mobile shows one at a time.</p>'+data.projects.map((project,i)=>`<details><summary>${escape(project.title)}</summary>${select('Gallery section',`projects.${i}.gallerySection`,[['main','Main gallery'],['future','Future projects']],M.projectPlacement(project))}${plainField('Show project card',`projects.${i}.showInGallery`,'checkbox',true)}${plainField('Feature on homepage',`projects.${i}.featuredOnHomepage`,'checkbox',true)}${select('Homepage order',`projects.${i}.homepageOrder`,[['auto','Automatic'],...Array.from({length:9},(_,n)=>[String(n+1),String(n+1)])],'auto')}</details>`).join('');break;
   case 'galleryIntro':{const g=info.page?.projectGallery==='professional'?`pages.${data.pages.indexOf(info.page)}.gallerySettings`:'website.gallery',fallback=info.page?.gallerySettings||defaults.gallery;fields=plainField('Small heading',g+'.eyebrow','text',fallback.eyebrow)+plainField('Main heading',g+'.headline','textarea',fallback.headline)+plainField('Description',g+'.subtitle','textarea',fallback.subtitle);break;}
   case 'galleryGrid':{const gallery=info.page?.projectGallery==='professional'?'professional':'personal',g=gallery==='professional'?`pages.${data.pages.indexOf(info.page)}.gallerySettings`:'website.gallery';fields=plainField('List label',g+'.allProjects','text',defaults.gallery.allProjects)+plainField('Show count',g+'.showCount','checkbox',true)+data.projects.filter(project=>M.projectGallery(project)===gallery&&M.projectPlacement(project)===(s.projectSection==='future'?'future':'main')).map(project=>`<details><summary>${escape(project.title)}</summary>${projectFields(project)}</details>`).join('');break;}
-  case 'projectIntro':fields=projectFields(info.project);break;
+  case 'projectTitle':fields=plainField('Project title',`projects.${data.projects.indexOf(info.project)}.title`);break;
+  case 'projectIntro':fields=plainField('Description',`projects.${data.projects.indexOf(info.project)}.description`,'textarea',info.project.summary||'');break;
   case 'projectVideo':fields=mediaField('Project video',`projects.${data.projects.indexOf(info.project)}.video`,'video')+imageControls(`projects.${data.projects.indexOf(info.project)}.videoStyle`);break;
   case 'projectPhoto':{const photo=M.photoSource(data,key,s),path=`projects.${data.projects.indexOf(info.project)}.photos.${info.project.photos.indexOf(photo)}`;fields=mediaField('Photo',path+'.src')+plainField('Image description',path+'.alt')+plainField('Heading beside photo',path+'.title')+plainField('Text beside photo',path+'.text','textarea',photo.text??photo.caption??'')+plainField('Short caption under photo',path+'.shortCaption','textarea')+captionControls(path+'.imageStyle',path+'.showCaption')+imageControls(path+'.imageStyle',{caption:false});break;}
   case 'projectThumbnail':{const p=`projects.${data.projects.indexOf(info.project)}`;fields=mediaField('Project cover photo',p+'.thumbnail')+imageControls(p+'.thumbnailStyle',{position:true});break;}
@@ -836,7 +852,7 @@ function canvasCommand(msg){
   else if(imagePath&&action==='image-fit'&&['contain','cover'].includes(msg.fit)){set(imagePath+'.fit',msg.fit);if(msg.fit==='contain'&&get(imagePath+'.cropZoom'))set(imagePath+'.cropZoom',1);}
   else if(imagePath&&action==='image-rotate'&&[-90,0,90].includes(msg.degrees)){const previous=M.numeric(get(imagePath+'.rotation',0),0,-36000,36000);set(imagePath+'.rotation',msg.degrees===0?0:((previous+msg.degrees)%360+360)%360);}
   else if(imagePath&&action==='remove-video'){const media=M.mediaPaths(data,imagePath);if(msg.path===media.videoSrcPath){if(media.primaryVideo&&get(media.imageSrcPath,null)==null&&media.fallbackImage)set(media.imageSrcPath,media.fallbackImage);set(media.videoSrcPath,'');}}
-  else if(imagePath&&action==='remove-thumbnail'){const media=M.mediaPaths(data,imagePath);if(msg.path===media.imageSrcPath)set(media.imageSrcPath,'');}
+  else if(imagePath&&action==='remove-thumbnail'){const media=M.mediaPaths(data,imagePath);if(msg.path===media.imageSrcPath){keepMedia(mediaOwner(),get(media.imageSrcPath,media.fallbackImage));set(media.imageSrcPath,'');}}
   else if(imagePath&&action==='video-behavior'&&['controls','hover','loop','still'].includes(msg.value))set(M.mediaPaths(data,imagePath).motionPath,msg.value);
   else if(imagePath&&action==='image-aspect'&&['auto','square','portrait','tall','landscape','wide'].includes(msg.aspect)){set(imagePath+'.aspect',msg.aspect);set(imagePath+'.height',0);}
   else if(imagePath&&action==='caption-visibility'){

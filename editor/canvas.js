@@ -381,8 +381,17 @@ function mount({data,key,settings,model,send}){
   if(editing&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&(event.key==='Tab'||(!event.shiftKey&&['Enter','Backspace'].includes(event.key)))&&listShortcut(event,event.key))return;
   if(editing){if(event.key==='Enter'){event.preventDefault();if(editing.dataset.singleLine==='true')stopText();else insertText(editing,'\n');}return;}
   if(!picked)return;
-  if(picked.kind==='image'&&!images.get(selectedImage)?.preview&&(event.key==='Delete'||event.key==='Backspace')){const card=picked.node.closest('.project-card[data-project]');if(card){event.preventDefault();transaction('remove-project-card',{slug:card.dataset.project});return;}}
-  if(picked.kind==='image'&&!images.get(selectedImage)?.preview&&(event.key==='Delete'||event.key==='Backspace')){const card=picked.node.closest('[data-balanced-media] > .paired-media-item');if(card){event.preventDefault();transaction('remove-media-card',{index:Number(card.dataset.mediaIndex)});return;}}
+  if(picked.kind==='image'&&event.key==='Backspace'){
+   if(gesture||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||event.target.closest?.('input,textarea,select,[contenteditable="true"],[role="textbox"]'))return;
+   event.preventDefault();
+   const item=images.get(selectedImage);
+   if(!event.repeat&&item&&!item.preview&&(read(data,item.imageSrcPath)??item.fallbackImage)){
+    transaction('remove-thumbnail',{path:item.imageSrcPath});
+   }
+   return;
+  }
+  if(picked.kind==='image'&&!images.get(selectedImage)?.preview&&event.key==='Delete'){const card=picked.node.closest('.project-card[data-project]');if(card){event.preventDefault();transaction('remove-project-card',{slug:card.dataset.project});return;}}
+  if(picked.kind==='image'&&!images.get(selectedImage)?.preview&&event.key==='Delete'){const card=picked.node.closest('[data-balanced-media] > .paired-media-item');if(card){event.preventDefault();transaction('remove-media-card',{index:Number(card.dataset.mediaIndex)});return;}}
   if(picked.kind==='text'&&(event.key==='Delete'||event.key==='Backspace')){event.preventDefault();transaction('delete-text');return;}
   if(event.key.startsWith('Arrow')&&objects.active()){event.preventDefault();const r=layoutValue(),scope=objects.scopeFor(picked).getBoundingClientRect(),step=(event.shiftKey?10:1)/Math.max(1,scope.width)*100;objectChange({x:clamp(r.x+({ArrowLeft:-step,ArrowRight:step}[event.key]||0),0,100-r.width),y:Math.max(0,r.y+({ArrowUp:-step,ArrowDown:step}[event.key]||0))});return;}
   if(picked.kind==='text'&&(event.key==='Enter'||event.key==='F2')){event.preventDefault();startText(picked.node);return;}
