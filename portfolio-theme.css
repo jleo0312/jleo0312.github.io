@@ -62,6 +62,6 @@ body, .site-header, .skip { background: var(--surface); }
   padding: clamp(16px, 3vw, 32px);
   border-radius: 16px;
   background: var(--panel);
-  text-align: center;
+  text-align: left;
   overflow-wrap: anywhere;
 }
